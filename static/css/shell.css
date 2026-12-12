@@ -76,5 +76,6 @@
 /* Celular estreito: o seletor de tema mostra só os ícones (o nome fica para leitores de tela) */
 @media (max-width: 575.98px) {
   .topo { padding-block: 10px; }
+  .topo__trilha { display: none; } /* o título da página e o item ativo do menu já situam */
   .tema__nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }

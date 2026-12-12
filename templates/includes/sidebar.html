@@ -1,28 +1,44 @@
-<aside class="sidebar" id="menu-principal" aria-label="Navegação principal">
-  <a class="btn btn-brand sidebar-cta" href="{% url 'vendas:novo' %}">
-    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-    Nova venda
+{% load static %}
+{# Menu lateral (guia, seção 4): grupos e nomes adaptados ao que o projeto tem hoje #}
+<aside class="menu" id="menu-principal" aria-label="Navegação principal">
+  <div class="menu__faixa" aria-hidden="true"></div>
+  <a class="menu__marca" href="{% url 'core:dashboard' %}">
+    <img src="{% static 'img/logo-murilos.png' %}" alt="" width="58" height="58">
+    <span class="menu__nome">Murilo's<small>Pizzaria &amp; Pastelaria</small></span>
   </a>
-
-  <p class="sidebar-label">Visão geral</p>
-  <nav class="nav flex-column">
-    <a class="nav-link" href="{% url 'core:dashboard' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Dashboard</a>
+  <nav>
+    <div>
+      <div class="menu__grupo">Hoje</div>
+      <a class="menu__item" href="{% url 'core:dashboard' %}"><i class="ph ph-squares-four" aria-hidden="true"></i>Painel</a>
+      <a class="menu__item" href="{% url 'vendas:listar' %}"><i class="ph ph-receipt" aria-hidden="true"></i>Vendas</a>
+    </div>
+    <div>
+      <div class="menu__grupo">Estoque</div>
+      <a class="menu__item" href="{% url 'ingredientes:listar' %}"><i class="ph ph-package" aria-hidden="true"></i>Ingredientes</a>
+      <a class="menu__item" href="{% url 'ingredientes:importar' %}"><i class="ph ph-tray-arrow-down" aria-hidden="true"></i>Entradas (planilha)</a>
+      <a class="menu__item" href="{% url 'ingredientes:sugestoes' %}"><i class="ph ph-shopping-cart" aria-hidden="true"></i>O que comprar
+        {% if criticos_total %}<span class="menu__contador menu__contador--alerta" title="Ingredientes no mínimo ou abaixo dele">{{ criticos_total }}<span class="visually-hidden"> críticos</span></span>{% endif %}</a>
+      <a class="menu__item" href="{% url 'core:movimentacoes' %}"><i class="ph ph-arrows-left-right" aria-hidden="true"></i>Movimentações</a>
+    </div>
+    <div>
+      <div class="menu__grupo">Cozinha</div>
+      <a class="menu__item" href="{% url 'pizzas:listar' %}"><i class="ph ph-cooking-pot" aria-hidden="true"></i>Pizzas e fichas</a>
+      <a class="menu__item" href="{% url 'pizzas:ranking' %}"><i class="ph ph-scales" aria-hidden="true"></i>Margens</a>
+      <a class="menu__item" href="{% url 'vendas:consumo' %}"><i class="ph ph-chart-donut" aria-hidden="true"></i>Consumo</a>
+    </div>
+    {% if user.is_superuser %}
+    <div>
+      <div class="menu__grupo">Gestão</div>
+      <a class="menu__item" href="{% url 'admin:index' %}"><i class="ph ph-gear" aria-hidden="true"></i>Administração</a>
+    </div>
+    {% endif %}
   </nav>
-
-  <p class="sidebar-label">Operação</p>
-  <nav class="nav flex-column">
-    <a class="nav-link" href="{% url 'vendas:listar' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a2 2 0 0 1 2 2v15l-3-1.8-2.5 1.8-2.5-1.8-2.5 1.8L6 18.7l-2 1.8v-15a2 2 0 0 1 2-2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Vendas</a>
-    <a class="nav-link" href="{% url 'ingredientes:listar' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c4.5-2.7 7-6.5 7-11V5.5C16 5 13.8 3.8 12 2c-1.8 1.8-4 3-7 3.5V10c0 4.5 2.5 8.3 7 11Z"/><path d="M8.5 12.5c2.8.1 5-1.3 7-4.2M11.5 16.5c-.1-2.7.7-5.2 2.5-7.4"/></svg>Ingredientes</a>
-    <a class="nav-link" href="{% url 'pizzas:listar' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A10 10 0 0 1 20 7L4 19.5Z"/><path d="M7.2 16.9 4 11.5M12 13.2h.01M14.7 8.8h.01M8.5 9.8h.01"/></svg>Pizzas</a>
-    <a class="nav-link" href="{% url 'ingredientes:importar' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 11.5h16M9 3.5v17M4 3.5h16v17H4z"/><path d="m14 16 2 2 3-4"/></svg>Atualizar estoque</a>
-  </nav>
-
-  <p class="sidebar-label">Análises</p>
-  <nav class="nav flex-column">
-    <a class="nav-link" href="{% url 'ingredientes:sugestoes' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19.5h8M9 16.5h6M8.2 13.5A7 7 0 1 1 15.8 13.5c-1 .7-1.3 1.4-1.3 3h-5c0-1.6-.3-2.3-1.3-3Z"/><path d="M12 2V.5M4.6 5.1 3.5 4M19.4 5.1 20.5 4"/></svg>Sugestões de compras</a>
-    <a class="nav-link" href="{% url 'pizzas:ranking' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Margens das pizzas</a>
-    <a class="nav-link" href="{% url 'vendas:consumo' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.4 4.1 6 7.1 6 11a6 6 0 1 1-12 0c0-3.9 2.6-6.9 6-11Z"/><path d="M9.2 15.5a3.2 3.2 0 0 0 2.8 1.7"/></svg>Consumo</a>
-    <a class="nav-link" href="{% url 'core:movimentacoes' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13M14 4l3 3-3 3M20 17H7M10 14l-3 3 3 3"/></svg>Movimentações</a>
-  </nav>
+  <div class="menu__usuario">
+    <span class="avatar" aria-hidden="true">{{ user.email|slice:":2"|upper }}</span>
+    <span class="menu__email">{{ user.email }}</span>
+    <form action="{% url 'accounts:sair' %}" method="post">{% csrf_token %}
+      <button class="botao botao--icone menu__sair" type="submit" aria-label="Sair" title="Sair"><i class="ph ph-sign-out" aria-hidden="true"></i></button>
+    </form>
+  </div>
 </aside>
 <div class="sidebar-backdrop" data-menu-backdrop aria-hidden="true"></div>

@@ -58,6 +58,16 @@
 .menu__sair:hover { color: var(--chromeInk); }
 .menu__sair i { font-size: 18px; }
 
+/* Avisos flutuantes: ícone colorido pela borda do aviso e texto ocupando o espaço */
+.aviso__icone { font-size: 22px; flex: none; color: var(--basil); }
+.aviso--alerta .aviso__icone { color: var(--tomatoInk); }
+.aviso--info .aviso__icone { color: var(--ink2); }
+.aviso__texto { flex: 1; }
+@media (max-width: 575.98px) {
+  .avisos { left: 16px; right: 16px; bottom: 16px; align-items: stretch; }
+  .aviso { max-width: none; }
+}
+
 /* Gaveta aberta: a página de trás não rola */
 @media (max-width: 991.98px) {
   body.nav-open { overflow: hidden; }

@@ -43,6 +43,25 @@
     marcarTema(tema);
   });
 
+  // Avisos flutuantes: fecham no ×; os que não são erro somem sozinhos após 6 s
+  // (esperam enquanto o mouse ou o foco estiver sobre eles).
+  const fecharAviso = (aviso) => {
+    const grupo = aviso.closest('.avisos');
+    aviso.remove();
+    if (grupo && !grupo.querySelector('[data-aviso]')) grupo.remove();
+  };
+  document.addEventListener('click', (event) => {
+    const botao = event.target.closest('[data-aviso-fechar]');
+    if (botao) fecharAviso(botao.closest('[data-aviso]'));
+  });
+  document.querySelectorAll('[data-aviso]:not([role="alert"])').forEach((aviso) => {
+    const tentarFechar = () => {
+      if (aviso.matches(':hover, :focus-within')) setTimeout(tentarFechar, 2000);
+      else fecharAviso(aviso);
+    };
+    setTimeout(tentarFechar, 6000);
+  });
+
   const dashboardTabs = document.querySelector('[data-dashboard-tabs]');
   if (dashboardTabs) {
     const tabs = [...dashboardTabs.querySelectorAll('[data-dashboard-tab]')];

@@ -27,7 +27,7 @@
 .cartao--tabela { position: relative; } /* prende textos visually-hidden dentro do card que rola */
 .tabela .num, .tabela td.direita { font-variant-numeric: tabular-nums; }
 .tabela__acoes { display: flex; gap: 6px; justify-content: flex-end; white-space: nowrap; }
-.tabela tfoot td { height: 52px; padding: 0 12px; border-top: 1.5px solid var(--line); font-weight: 700; }
+.tabela tfoot td { height: 52px; padding: 0 12px; border-top: 1.5px solid var(--line); border-radius: 0; font-weight: 700; }
 .tabela a { font-weight: 700; color: var(--ink); text-decoration-color: var(--line); text-underline-offset: 3px; }
 .tabela a:hover { text-decoration-color: currentColor; }
 .tabela a.botao { text-decoration: none; }

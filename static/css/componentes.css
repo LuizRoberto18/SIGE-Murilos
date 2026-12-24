@@ -1,0 +1,69 @@
+/* static/css/componentes.css — complementos dos componentes do guia (sige.css fica igual ao guia).
+   Só tokens de tokens.css; nada de cor fixa. Usado pelos partials de templates/includes/ui.html
+   e pelas telas internas. */
+
+/* Textos auxiliares */
+.kpi__icone { color: var(--gold); }
+.nota { margin: 0; font-size: 12.5px; color: var(--ink2); }
+.texto-negativo { color: var(--tomatoInk); }
+.texto-positivo { color: var(--basil); }
+.secao__titulo { margin: 0; font: 700 20px/1.15 var(--fonte-titulo); letter-spacing: -.02em; }
+.cartao__topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.cartao__topo .nota { margin-top: 2px; }
+.voltar { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--ink2); text-decoration: none; }
+.voltar:hover { color: var(--ink); }
+
+/* Faixa e vazio dos partials */
+.faixa__icone { font-size: 22px; flex: none; color: var(--ink2); }
+.faixa--alerta .faixa__icone { color: var(--tomatoInk); }
+.faixa--ouro .faixa__icone { color: var(--gold); }
+.faixa__texto { margin: 0; flex: 1; }
+.faixa__acao { margin-left: auto; }
+.vazio { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.vazio__texto { margin: 0; }
+
+/* Tabelas: números à direita e tabulares; célula com ações */
+.tabela .num, .tabela td.direita { font-variant-numeric: tabular-nums; }
+.tabela__acoes { display: flex; gap: 6px; justify-content: flex-end; white-space: nowrap; }
+.tabela tfoot td { height: 52px; padding: 0 12px; border-top: 1.5px solid var(--line); font-weight: 700; }
+.tabela a { font-weight: 700; color: var(--ink); text-decoration-color: var(--line); text-underline-offset: 3px; }
+.tabela a:hover { text-decoration-color: currentColor; }
+.tabela a.botao { text-decoration: none; }
+
+/* Posição em ranking (círculo; o 1º em dourado) */
+.posicao { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--surface2); color: var(--ink); font: 700 13px/1 var(--fonte-titulo); flex: none; }
+.posicao--ouro { background: var(--gold); color: #2A1D15; }
+
+/* Formulários: card estreito, linhas de dois campos e rodapé de botões */
+.formulario { display: flex; flex-direction: column; gap: 16px; }
+.formulario--estreito { max-width: 560px; }
+.formulario__linha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.formulario__acoes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; padding-top: 4px; }
+.formulario .campo { color: var(--ink2); }
+.campo__ajuda { font-weight: 400; color: var(--ink2); }
+.formulario select { appearance: auto; }
+@media (max-width: 575.98px) {
+  .formulario__linha { grid-template-columns: 1fr; }
+  .formulario__acoes .botao { flex: 1; }
+}
+
+/* Filtros por GET: campos em pílula lado a lado, botões no fim */
+.filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 14px; }
+.filtros .campo { flex: 1 1 170px; max-width: 260px; }
+.filtros__acoes { display: flex; gap: 8px; }
+.filtros input, .filtros select { min-height: 44px; width: 100%; border-radius: 999px; border: 1.5px solid var(--line);
+  background: transparent; color: var(--ink); padding: 0 18px; font: 400 14px var(--fonte-texto); }
+.filtros input:focus, .filtros select:focus { outline: none; border-color: var(--ink); }
+.campo .errorlist, .filtros .errorlist { list-style: none; margin: 0; padding: 0 6px; color: var(--tomatoInk); font-weight: 600; }
+
+/* Paginação em pílulas */
+.paginacao { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.paginacao__atual { font-size: 13px; color: var(--ink2); padding: 0 8px; }
+
+/* Título grande encolhe no celular */
+@media (max-width: 575.98px) {
+  .titulo { font-size: 30px; }
+  .cabecalho__acoes { width: 100%; }
+  .cabecalho__acoes .botao { flex: 1; }
+}

@@ -1,0 +1,56 @@
+{# templates/includes/ui.html — componentes reutilizáveis (template partials do Django 6). #}
+{# Uso: {% include "includes/ui.html#kpi" with rotulo="Faturamento" valor=... %}            #}
+
+{# Cabeçalho da página: subtítulo + título à esquerda; até duas ações à direita.            #}
+{# acao_* = botão primário (um só por área) · sec_* = botão secundário.                     #}
+{% partialdef cabecalho %}
+<div class="cabecalho">
+  <div>
+    {% if subtitulo %}<p class="subtitulo">{{ subtitulo }}</p>{% endif %}
+    <h1 class="titulo">{{ titulo }}</h1>
+  </div>
+  {% if acao_url or sec_url %}
+  <div class="cabecalho__acoes">
+    {% if sec_url %}<a class="botao" href="{{ sec_url }}">{% if sec_icone %}<i class="ph {{ sec_icone }}" aria-hidden="true"></i>{% endif %}{{ sec_rotulo }}</a>{% endif %}
+    {% if acao_url %}<a class="botao botao--primario" href="{{ acao_url }}">{% if acao_icone %}<i class="ph {{ acao_icone }}" aria-hidden="true"></i>{% endif %}{{ acao_rotulo }}</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endpartialdef %}
+
+{# Número-chave. destaque=True → borda dourada (dinheiro); negativo=True → valor vermelho. #}
+{% partialdef kpi %}
+<div class="cartao{% if destaque %} cartao--ouro{% endif %}">
+  <div class="kpi__rotulo">{% if icone %}<i class="ph-fill {{ icone }} kpi__icone" aria-hidden="true"></i>{% endif %}{{ rotulo }}</div>
+  <span class="kpi__valor{% if negativo %} kpi__valor--negativo{% endif %}">{{ valor }}</span>
+  {% if nota %}<span class="kpi__nota">{{ nota }}</span>{% endif %}
+</div>
+{% endpartialdef %}
+
+{# Situação do estoque de um ingrediente (sempre com texto, nunca só cor). #}
+{% partialdef selo_estoque %}
+{% if item.estoque_negativo %}<span class="selo selo--negativo">Saldo negativo</span>
+{% elif item.estoque_baixo %}<span class="selo selo--alerta">Abaixo do mínimo</span>
+{% else %}<span class="selo selo--ok">OK</span>{% endif %}
+{% endpartialdef %}
+
+{# Margem: verde ≥ 60%, dourado ≥ 45%, vermelho abaixo de 45%. #}
+{% partialdef selo_margem %}
+<span class="selo {% if margem >= 60 %}selo--ok{% elif margem >= 45 %}selo--ouro{% else %}selo--alerta{% endif %}">{{ margem|floatformat:0 }}% de margem</span>
+{% endpartialdef %}
+
+{# Estado vazio: frase útil + link da próxima ação (opcional). #}
+{% partialdef vazio %}
+<div class="vazio">
+  <p class="vazio__texto">{{ texto }}</p>
+  {% if link_url %}<a class="botao botao--pequeno" href="{{ link_url }}">{{ link_rotulo }}</a>{% endif %}
+</div>
+{% endpartialdef %}
+
+{# Faixa no topo da página. tipo = alerta | ouro | info. #}
+{% partialdef faixa %}
+<div class="faixa faixa--{{ tipo|default:'info' }}"{% if tipo == 'alerta' %} role="alert"{% else %} role="note"{% endif %}>
+  <i class="ph-fill {{ icone|default:'ph-info' }} faixa__icone" aria-hidden="true"></i>
+  <p class="faixa__texto">{% if titulo %}<strong>{{ titulo }}</strong> {% endif %}{{ texto }}</p>
+</div>
+{% endpartialdef %}

@@ -28,9 +28,10 @@
 .tabela .num, .tabela td.direita { font-variant-numeric: tabular-nums; }
 .tabela__acoes { display: flex; gap: 6px; justify-content: flex-end; white-space: nowrap; }
 .tabela tfoot td { height: 52px; padding: 0 12px; border-top: 1.5px solid var(--line); border-radius: 0; font-weight: 700; }
-.tabela a { font-weight: 700; color: var(--ink); text-decoration-color: var(--line); text-underline-offset: 3px; }
-.tabela a:hover { text-decoration-color: currentColor; }
-.tabela a.botao { text-decoration: none; }
+.tabela a:not(.botao) { font-weight: 700; color: var(--ink); text-decoration-color: var(--line); text-underline-offset: 3px; }
+.tabela a:not(.botao):hover { text-decoration-color: currentColor; }
+.tabela--compacta { min-width: 0; }
+.tabela__vazio { margin: 8px 0 4px; } /* aparece quando os chips escondem todas as linhas */
 
 /* Posição em ranking (círculo; o 1º em dourado) */
 .posicao { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;

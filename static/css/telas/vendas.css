@@ -1,0 +1,61 @@
+/* Telas de vendas: Vendas, Nova venda, Pizzas vendidas (comanda) e Consumo. Só tokens. */
+
+.vendas__usuario { font-size: 12.5px; color: var(--ink2); }
+
+/* Passos numerados "1 · Dados da venda" → "2 · Pizzas vendidas" */
+.passos { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+.passos__item, .passos__item a { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--ink2); text-decoration: none; }
+.passos__item { padding: 6px 14px 6px 6px; border-radius: 999px; background: var(--surface2); }
+.passos__item[aria-current="step"] { background: var(--ink); color: var(--bg); }
+.passos__numero { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--surface); color: var(--ink);
+  font: 700 13px/1 var(--fonte-titulo); }
+.passos__item--feito .passos__numero { background: var(--basil); color: var(--surface); }
+.passos__item a:hover { color: var(--ink); }
+
+/* Nova venda: tipo em segmentado de rádios */
+.venda__tipo { border: 0; margin: 0; padding: 0; min-width: 0; }
+.venda__tipo legend { float: none; width: auto; margin: 0 0 5px; padding: 0; font-size: 12.5px; font-weight: 700; color: var(--ink2); }
+.venda__tipo .segmentado { align-self: flex-start; }
+.segmentado--radio > label { display: inline-flex; align-items: center; position: relative; }
+.segmentado--radio input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.segmentado--radio > label:has(input:checked) { background: var(--ink); color: var(--bg); }
+.segmentado--radio > label:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* Pizzas vendidas: comanda */
+.comanda { display: flex; flex-direction: column; gap: 12px; }
+.comanda .cartao__topo { margin-bottom: 0; }
+.comanda__itens { display: flex; flex-direction: column; gap: 8px; }
+.comanda__item { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: end; gap: 12px; padding: 12px 14px; border-radius: 22px; background: var(--surface2); }
+.comanda__item select, form .comanda__item select.form-select { min-height: 44px; width: 100%; border-radius: 999px; border: 1.5px solid var(--line);
+  background-color: var(--surface); color: var(--ink); padding: 0 16px; }
+.comanda__item .passo-a-passo { background: var(--surface); }
+.comanda__item .passo-a-passo input, form .comanda__item .passo-a-passo input.form-control[type="number"] { width: 56px; min-height: 0; padding: 0; border: 0;
+  border-radius: 0; background: transparent; box-shadow: none; -moz-appearance: textfield; appearance: textfield; }
+.comanda__item .passo-a-passo input::-webkit-outer-spin-button, .comanda__item .passo-a-passo input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.comanda__item .passo-a-passo { padding-left: 6px; }
+.comanda__erros { grid-column: 1 / -1; color: var(--tomatoInk); font-weight: 600; }
+.comanda__erros .errorlist { list-style: none; margin: 0; padding: 0 6px; }
+form label.comanda__remover { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: 0; border-radius: 50%; cursor: pointer;
+  background: var(--surface); color: var(--ink2); border: 1.5px solid var(--line); position: relative; }
+.comanda__remover:hover { color: var(--tomatoInk); border-color: var(--tomato); }
+.comanda__remover input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.comanda__remover:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+.comanda__remover:has(input:checked) { background: var(--tomato); color: var(--onTomato); border-color: var(--tomato); }
+.comanda__item:has(.comanda__remover input:checked) { background: var(--tomatoSoft); }
+.comanda__adicionar { align-self: flex-start; }
+.comanda__pizza .nota { font-weight: 400; }
+.comanda__resumo { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.comanda__dados { margin: 0; width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.comanda__dados > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.comanda__dados dt { margin: 0; font-weight: 600; color: var(--ink2); }
+.comanda__dados dd { margin: 0; font-weight: 700; }
+.comanda__baixa { margin: 0; display: flex; gap: 8px; align-items: flex-start; padding: 12px 14px; border-radius: 18px; background: var(--basilSoft); color: var(--ink); font-weight: 600; }
+.comanda__baixa i { color: var(--basil); font-size: 20px; flex: none; }
+.painel-lateral > .botao { width: 100%; }
+@media (max-width: 575.98px) {
+  .comanda__item { grid-template-columns: minmax(0, 1fr) 44px; }
+  .comanda__pizza { grid-column: 1 / -1; }
+}
+
+/* Consumo */
+.consumo__periodo { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; }

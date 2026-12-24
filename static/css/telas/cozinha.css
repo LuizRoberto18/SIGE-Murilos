@@ -60,4 +60,4 @@ form label.ficha__remover { display: inline-grid; place-items: center; width: 44
 .ranking__margem { display: inline-flex; align-items: center; gap: 10px; min-width: 180px; }
 .ranking__margem .barra { flex: 1; min-width: 90px; }
 .legenda-margem { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.faixa__texto a { font-weight: 700; color: var(--ink); }
+.faixa__texto a:not(.botao) { font-weight: 700; color: var(--ink); }

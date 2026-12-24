@@ -1,3 +1,14 @@
-{% for message in messages %}
-<div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %}" role="alert">{{ message }}</div>
-{% endfor %}
+{# Mensagens do Django viram avisos flutuantes (guia, seção 4). #}
+{# app.js: fechar no × e sumir sozinho após 6 s; erros (role=alert) NÃO somem sozinhos. #}
+{% if messages %}
+<div class="avisos" aria-live="polite">
+  {% for message in messages %}
+  <div class="aviso {% if message.level_tag == 'error' or message.level_tag == 'warning' %}aviso--alerta{% elif message.level_tag == 'info' %}aviso--info{% endif %}"
+       role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}" data-aviso>
+    <i class="ph-fill aviso__icone {% if message.level_tag == 'success' %}ph-check-circle{% elif message.level_tag == 'info' %}ph-info{% else %}ph-warning-circle{% endif %}" aria-hidden="true"></i>
+    <span class="aviso__texto">{{ message }}</span>
+    <button class="aviso__fechar" type="button" aria-label="Fechar aviso" data-aviso-fechar>×</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

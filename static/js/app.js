@@ -68,6 +68,61 @@
     if (opcao) opcao.form.requestSubmit();
   });
 
+  // Chips que filtram as linhas de uma tabela no navegador (data-situacao="baixo negativo"...)
+  document.querySelectorAll('[data-filtro-tabela]').forEach((grupo) => {
+    const tabela = document.getElementById(grupo.dataset.filtroTabela);
+    if (!tabela) return;
+    const linhas = [...tabela.querySelectorAll('tbody tr[data-situacao]')];
+    const vazio = tabela.parentElement.querySelector('[data-filtro-vazio]');
+    const chips = [...grupo.querySelectorAll('[data-filtro]')];
+    const combina = (linha, filtro) => !filtro || linha.dataset.situacao.split(' ').includes(filtro);
+    chips.forEach((chip) => {
+      const qtd = chip.querySelector('[data-filtro-qtd]');
+      if (qtd) qtd.textContent = linhas.filter((linha) => combina(linha, chip.dataset.filtro)).length;
+    });
+    grupo.hidden = false;
+    grupo.addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-filtro]');
+      if (!chip) return;
+      chips.forEach((outro) => outro.setAttribute('aria-pressed', String(outro === chip)));
+      let visiveis = 0;
+      linhas.forEach((linha) => {
+        linha.hidden = !combina(linha, chip.dataset.filtro);
+        if (!linha.hidden) visiveis += 1;
+      });
+      if (vazio) vazio.hidden = visiveis > 0;
+    });
+  });
+
+  // Passo-a-passo: − e + mudam o número (respeitando min e max) e enviam o formulário
+  document.addEventListener('click', (event) => {
+    const botao = event.target.closest('[data-passo]');
+    if (!botao) return;
+    const campo = botao.closest('[data-passo-a-passo]')?.querySelector('input[type="number"]');
+    if (!campo) return;
+    const minimo = campo.min === '' ? -Infinity : Number(campo.min);
+    const maximo = campo.max === '' ? Infinity : Number(campo.max);
+    const atual = Number(campo.value) || 0;
+    campo.value = Math.min(maximo, Math.max(minimo, atual + Number(botao.dataset.passo)));
+    campo.dispatchEvent(new Event('change', { bubbles: true }));
+    if (botao.closest('form') && !('passoSemEnvio' in botao.closest('[data-passo-a-passo]').dataset)) botao.closest('form').requestSubmit();
+  });
+
+  // Envio de arquivo: mostra o nome escolhido; no envio, o botão indica que está carregando
+  document.addEventListener('change', (event) => {
+    const arquivo = event.target.closest?.('input[type="file"]');
+    const nome = arquivo?.form?.querySelector('[data-arquivo-nome]');
+    if (nome) nome.textContent = arquivo.files.length ? `Arquivo: ${arquivo.files[0].name}` : '';
+  });
+  document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!form.matches('[data-carregando]')) return;
+    const botao = form.querySelector('button[type="submit"]');
+    if (!botao) return;
+    botao.setAttribute('aria-busy', 'true');
+    botao.textContent = form.dataset.carregando;
+  });
+
   const dashboardTabs = document.querySelector('[data-dashboard-tabs]');
   if (dashboardTabs) {
     const tabs = [...dashboardTabs.querySelectorAll('[data-dashboard-tab]')];

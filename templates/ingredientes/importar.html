@@ -1,82 +1,131 @@
 {% extends 'base.html' %}
-{% block title %}Modelo de planilha | Pizzaria Murilo's{% endblock %}
+{% load static sige_ui %}
+{% block title %}Entradas por planilha | Pizzaria Murilo's{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/telas/estoque.css' %}">{% endblock %}
 {% block trilha %}Estoque › <b>Entradas (planilha)</b>{% endblock %}
 {% block content %}
-<h1 class="h2 mb-3">Pré-visualizar planilha do estoque</h1>
-<div class="card p-4 mb-3 form-card">
-  <p>Baixe o modelo XLSX ou envie um CSV com as colunas <strong>ingrediente</strong>, <strong>unidade</strong>, <strong>quantidade</strong> e <strong>custo_unitario</strong>.</p>
-  <a class="btn btn-brand align-self-start" href="{% url 'ingredientes:modelo' %}">Baixar modelo XLSX</a>
-</div>
-<div class="card p-4 form-card">
-  <h2 class="h4">Enviar planilha preenchida</h2>
-  <p>Formatos XLSX e CSV (até 2 MB). Para CSV, use vírgula ou ponto e vírgula como separador. Aceitamos G, ML, UN, KG e L. Quantidades em KG e L são multiplicadas por 1.000; o custo unitário por KG ou L é dividido por 1.000 e arredondado a quatro casas decimais. Gerar a prévia não altera o estoque.</p>
-  <form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button class="btn btn-brand">Gerar prévia</button>
-  </form>
-</div>
-{% if previa %}
-<section class="mt-4" aria-labelledby="titulo-previa">
-  <h2 class="h4" id="titulo-previa">Prévia da planilha</h2>
-  <p>{{ previa.validas }} linha(s) válida(s), {{ previa.invalidas }} com erro(s), {{ previa.novos }} ingrediente(s) novo(s) em linhas válidas. Nenhuma alteração no estoque foi gravada.</p>
-  {% if previa.linhas %}
-  <div class="table-responsive">
-    <table class="table table-striped align-middle">
-      <thead><tr><th>Linha</th><th>Ingrediente</th><th>Situação</th><th>Unidade enviada</th><th>Quantidade enviada</th><th>Custo enviado</th><th>Conversão</th><th>Unidade base</th><th>Quantidade base</th><th>Custo unitário base</th><th>Validação</th></tr></thead>
+{% url 'ingredientes:modelo' as url_modelo %}
+{% include "includes/ui.html#cabecalho" with subtitulo="Compra ou contagem enviada por planilha" titulo="Entradas no estoque" sec_url=url_modelo sec_rotulo="Baixar modelo .xlsx" sec_icone="ph-download-simple" %}
+
+<form method="post" enctype="multipart/form-data" class="envio" data-carregando="Gerando prévia…">
+  {% csrf_token %}
+  <i class="ph ph-microsoft-excel-logo envio__icone" aria-hidden="true"></i>
+  <div class="envio__texto">
+    <strong>Escolha a planilha (.xlsx ou .csv, até 2 MB)</strong>
+    <p class="nota">Colunas obrigatórias: <b>ingrediente</b>, <b>unidade</b>, <b>quantidade</b> e <b>custo_unitario</b>. No CSV, use vírgula ou ponto e vírgula como separador.</p>
+    <p class="nota">Aceitamos G, ML, UN, KG e L. Quantidades em KG e L são multiplicadas por 1.000; o custo unitário por KG ou L é dividido por 1.000 e arredondado a quatro casas decimais. Gerar a prévia não altera o estoque.</p>
+    <span class="envio__arquivo" data-arquivo-nome aria-live="polite"></span>
+    {{ form.arquivo.errors }}{{ form.non_field_errors }}
+  </div>
+  <div class="envio__acoes">
+    <label class="botao botao--escuro envio__escolher">
+      <i class="ph ph-folder-open" aria-hidden="true"></i>Escolher arquivo
+      {{ form.arquivo }}
+    </label>
+    <button class="botao botao--primario" type="submit">Gerar prévia</button>
+  </div>
+</form>
+
+{% if previa or pendente %}
+<div class="duas-colunas">
+  <section class="cartao cartao--tabela" aria-labelledby="titulo-tabela">
+    {% if previa %}
+    <header class="cartao__topo envio__topo-tabela">
+      <div>
+        <h2 class="secao__titulo" id="titulo-tabela">Prévia da planilha</h2>
+        <p class="nota">{{ previa.validas }} linha(s) válida(s), {{ previa.invalidas }} com erro(s), {{ previa.novos }} ingrediente(s) novo(s) em linhas válidas. Nenhuma alteração no estoque foi gravada.</p>
+      </div>
+    </header>
+    {% if previa.linhas %}
+    <table class="tabela">
+      <thead>
+        <tr>
+          <th scope="col">Linha</th>
+          <th scope="col">Ingrediente</th>
+          <th scope="col">Situação</th>
+          <th scope="col">Enviado</th>
+          <th scope="col" class="direita">Na unidade base</th>
+          <th scope="col">Validação</th>
+        </tr>
+      </thead>
       <tbody>
         {% for linha in previa.linhas %}
-        <tr>
-          <td>{{ linha.numero }}</td>
-          <td>{{ linha.nome|default:"—" }}</td>
-          <td>{{ linha.situacao }}</td>
-          <td>{{ linha.unidade|default:"—" }}</td>
-          <td>{{ linha.quantidade|default_if_none:"—" }}</td>
-          <td>{{ linha.custo|default_if_none:"—" }}</td>
-          <td>{{ linha.conversao }}</td>
-          <td>{{ linha.unidade_base|default:"—" }}</td>
-          <td>{{ linha.quantidade_base|floatformat:"-2"|default:"—" }}</td>
-          <td>{% if linha.custo_base is not None %}R$ {{ linha.custo_base|floatformat:2 }}{% else %}—{% endif %}</td>
-          <td>{% if linha.erros %}<span class="text-danger">{{ linha.erros|join:" " }}</span>{% else %}<span class="text-success">Válida</span>{% endif %}</td>
+        <tr{% if linha.erros %} class="linha--alerta"{% endif %}>
+          <td class="num">{{ linha.numero }}</td>
+          <td><strong>{{ linha.nome|default:"—" }}</strong></td>
+          <td>{% if linha.situacao == "Novo" %}<span class="selo selo--ouro">Ingrediente novo</span>{% else %}<span class="selo">{{ linha.situacao }}</span>{% endif %}</td>
+          <td>{{ linha.quantidade|default_if_none:"—" }} {{ linha.unidade|default:"—" }}<span class="tabela__sub">custo {{ linha.custo|default_if_none:"—" }}</span></td>
+          <td class="direita num">{% if linha.quantidade_base is not None %}{{ linha.quantidade_base|floatformat:"-2g" }} {{ linha.unidade_base }}{% else %}—{% endif %}<span class="tabela__sub">{% if linha.custo_base is not None %}{{ linha.custo_base|preco_unidade:linha.unidade_base }}{% endif %}</span>{% if linha.conversao != "—" %}<span class="tabela__sub tabela__sub--quebra">{{ linha.conversao }}</span>{% endif %}</td>
+          <td class="tabela__validacao">{% if linha.erros %}<span class="texto-negativo">{{ linha.erros|join:" " }}</span>{% else %}<span class="selo selo--ok">Válida</span>{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
-  </div>
-  {% else %}
-  <p>O arquivo contém apenas o cabeçalho. Preencha ao menos uma linha para visualizar os dados.</p>
-  {% endif %}
-</section>
-{% endif %}
-{% if pendente and not previa %}
-<section class="mt-4" aria-labelledby="titulo-pendente">
-  <h2 class="h4" id="titulo-pendente">Planilha pronta para confirmação</h2>
-  <p>Valores na unidade base que serão usados na atualização:</p>
-  <div class="table-responsive">
-    <table class="table table-striped">
-      <thead><tr><th>Ingrediente</th><th>Unidade</th><th>Quantidade</th><th>Custo unitário</th></tr></thead>
+    {% else %}
+    <p class="vazio">O arquivo contém apenas o cabeçalho. Preencha ao menos uma linha para visualizar os dados.</p>
+    {% endif %}
+    {% else %}
+    <header class="cartao__topo envio__topo-tabela">
+      <div>
+        <h2 class="secao__titulo" id="titulo-tabela">Planilha pronta para confirmação</h2>
+        <p class="nota">Valores na unidade base que serão usados na atualização.</p>
+      </div>
+    </header>
+    <table class="tabela">
+      <thead><tr><th scope="col">Ingrediente</th><th scope="col">Unidade</th><th scope="col" class="direita">Quantidade</th><th scope="col" class="direita">Custo unitário</th></tr></thead>
       <tbody>
         {% for linha in pendente.linhas %}
-        <tr><td>{{ linha.nome }}</td><td>{{ linha.unidade }}</td><td>{{ linha.quantidade|floatformat:"-2" }}</td><td>R$ {{ linha.custo_unitario|floatformat:2 }}</td></tr>
+        <tr><td><strong>{{ linha.nome }}</strong></td><td>{{ linha.unidade }}</td><td class="direita num">{{ linha.quantidade|floatformat:"-2g" }}</td><td class="direita num">{{ linha.custo_unitario|preco_unidade:linha.unidade }}</td></tr>
         {% endfor %}
       </tbody>
     </table>
-  </div>
-</section>
-{% endif %}
-{% if pendente %}
-<section class="card p-4 mt-4 form-card" aria-labelledby="titulo-confirmacao">
-  <h2 class="h4" id="titulo-confirmacao">Confirmar atualização do estoque</h2>
-  <p>Planilha <strong>{{ pendente.arquivo }}</strong> com {{ pendente.linhas|length }} linha(s) válida(s). Revise a prévia antes de confirmar.</p>
-  <p><strong>Compra:</strong> soma as quantidades e calcula o custo médio ponderado. <strong>Contagem:</strong> substitui os saldos e os custos pelos valores informados.</p>
-  <p>Se estes mesmos dados já foram confirmados para o tipo escolhido, a atualização será bloqueada. Para registrar outra operação idêntica de forma intencional, marque a confirmação de repetição.</p>
-  <form method="post" action="{% url 'ingredientes:confirmar_importacao' %}">
-    {% csrf_token %}
-    {{ confirmar_form.as_p }}
-    <button class="btn btn-brand" type="submit">Confirmar atualização</button>
-  </form>
-</section>
-{% elif previa and previa.invalidas %}
-<p class="alert alert-warning mt-4">Corrija as linhas com erro e envie a planilha novamente para habilitar a confirmação.</p>
+    {% endif %}
+  </section>
+
+  <aside class="painel-lateral">
+    {% if previa %}
+    <div class="cartao">
+      <h2 class="secao__titulo">Resumo</h2>
+      <dl class="resumo">
+        <div><dt>Válidas</dt><dd class="num">{{ previa.validas }}</dd></div>
+        <div><dt>Ingredientes novos</dt><dd class="num">{{ previa.novos }}</dd></div>
+        <div><dt>Com erro</dt><dd class="num{% if previa.invalidas %} texto-negativo{% endif %}">{{ previa.invalidas }}</dd></div>
+      </dl>
+    </div>
+    {% endif %}
+
+    {% if pendente %}
+    <section class="cartao confirmar" aria-labelledby="titulo-confirmacao">
+      <h2 class="secao__titulo" id="titulo-confirmacao">Confirmar atualização do estoque</h2>
+      <p class="nota">Planilha <strong>{{ pendente.arquivo }}</strong> com {{ pendente.linhas|length }} linha(s) válida(s). Revise a prévia antes de confirmar.</p>
+      <form method="post" action="{% url 'ingredientes:confirmar_importacao' %}" class="confirmar__form">
+        {% csrf_token %}
+        {{ confirmar_form.token }}
+        <fieldset class="confirmar__tipo">
+          <legend class="rotulo">{{ confirmar_form.tipo.label }}</legend>
+          <div class="segmentado segmentado--radio">
+            {% for opcao in confirmar_form.tipo %}
+            <label for="{{ opcao.id_for_label }}">{{ opcao.tag }}{{ opcao.choice_label }}</label>
+            {% endfor %}
+          </div>
+          {{ confirmar_form.tipo.errors }}
+        </fieldset>
+        <ul class="confirmar__explica">
+          <li><strong>Compra:</strong> soma as quantidades e calcula o custo médio ponderado.</li>
+          <li><strong>Contagem:</strong> substitui os saldos e os custos pelos valores informados.</li>
+        </ul>
+        <p class="nota">Se estes mesmos dados já foram confirmados para o tipo escolhido, a atualização será bloqueada. Para registrar outra operação idêntica de forma intencional, marque a confirmação de repetição.</p>
+        <label class="interruptor" for="{{ confirmar_form.repetir.id_for_label }}">
+          {{ confirmar_form.repetir }}
+          <span class="interruptor__texto">Registrar outra operação idêntica<small>{{ confirmar_form.repetir.label }}</small></span>
+        </label>
+        <button class="botao botao--primario confirmar__botao" type="submit">Confirmar atualização</button>
+      </form>
+    </section>
+    {% elif previa and previa.invalidas %}
+    {% include "includes/ui.html#faixa" with tipo="alerta" icone="ph-warning-circle" texto="Corrija as linhas com erro e envie a planilha novamente para habilitar a confirmação." %}
+    {% endif %}
+  </aside>
+</div>
 {% endif %}
 {% endblock %}

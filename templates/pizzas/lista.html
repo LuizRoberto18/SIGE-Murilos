@@ -1,10 +1,55 @@
 {% extends 'base.html' %}
+{% load static sige_ui %}
 {% block title %}Pizzas | Pizzaria Murilo's{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/telas/cozinha.css' %}">{% endblock %}
 {% block trilha %}Cozinha › <b>Pizzas e fichas</b>{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h2">Pizzas</h1><a class="btn btn-brand" href="{% url 'pizzas:nova' %}">Nova pizza</a></div>
-<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Nome</th><th>Preço de venda</th><th>Custo atual</th><th>Ficha técnica</th><th>Ações</th></tr></thead><tbody>
-{% for pizza in pizzas %}<tr><td>{{ pizza.nome }}</td><td>R$ {{ pizza.preco_venda|floatformat:2 }}</td><td>R$ {{ pizza.custo_atual|floatformat:2 }}</td><td>{% if pizza.ficha_pendente %}<span class="badge text-bg-warning">Pendente</span>{% else %}<span class="badge text-bg-success">Configurada</span>{% endif %}</td><td><a href="{% url 'pizzas:editar' pizza.pk %}">Editar</a> · <a href="{% url 'pizzas:ficha' pizza.pk %}">Ficha técnica</a> · <a href="{% url 'pizzas:custo' pizza.pk %}">Ver custo</a></td></tr>
-{% empty %}<tr><td class="empty-state" colspan="5">Nenhuma pizza ativa cadastrada.</td></tr>{% endfor %}
-</tbody></table></div>
+{% url 'pizzas:ranking' as url_ranking %}{% url 'pizzas:nova' as url_nova %}
+{% include "includes/ui.html#cabecalho" with subtitulo="O que a casa vende e do que cada pizza é feita" titulo="Pizzas e fichas" sec_url=url_ranking sec_rotulo="Margens" sec_icone="ph-scales" acao_url=url_nova acao_rotulo="Nova pizza" acao_icone="ph-plus" %}
+
+{% with pendentes=pizzas|onde:"ficha_pendente" %}
+{% if pendentes %}
+<div class="faixa faixa--alerta" role="alert">
+  <i class="ph-fill ph-warning-circle faixa__icone" aria-hidden="true"></i>
+  <p class="faixa__texto"><strong>{{ pendentes|length }} pizza{{ pendentes|length|pluralize }} sem ficha técnica.</strong> Enquanto a ficha estiver pendente, a venda não baixa o estoque e a pizza não aparece em Pizzas vendidas.</p>
+</div>
+{% endif %}
+{% endwith %}
+
+{% if pizzas %}
+<ul class="grade-cards">
+  {% for pizza in pizzas %}
+  <li class="pizza-card{% if pizza.ficha_pendente %} pizza-card--pendente{% endif %}">
+    <div class="pizza-card__foto" aria-hidden="true"><i class="ph ph-pizza"></i></div>
+    <div class="pizza-card__cabeca">
+      <h2 class="pizza-card__nome">{{ pizza.nome }}</h2>
+      <span class="num pizza-card__preco">{{ pizza.preco_venda|reais }}</span>
+    </div>
+    {% if pizza.ficha_pendente %}
+    <div class="pizza-card__rodape pizza-card__rodape--pendente">
+      <span class="selo selo--alerta">Pendente</span>
+      <span class="pizza-card__nota">Sem ficha técnica · não baixa estoque</span>
+    </div>
+    {% else %}
+    {% with rentabilidade=pizza.calcular_rentabilidade %}
+    <div class="pizza-card__rodape">
+      <span class="pizza-card__custo">Custo atual <b class="num">{{ pizza.custo_atual|reais }}</b></span>
+      {% include "includes/ui.html#selo_margem" with margem=rentabilidade.margem %}
+    </div>
+    {% endwith %}
+    {% endif %}
+    <div class="pizza-card__acoes">
+      <a class="botao botao--pequeno{% if pizza.ficha_pendente %} botao--primario{% else %} botao--escuro{% endif %}" href="{% url 'pizzas:ficha' pizza.pk %}">Ficha técnica</a>
+      <a class="botao botao--pequeno" href="{% url 'pizzas:custo' pizza.pk %}">Custo</a>
+      <a class="botao botao--pequeno botao--icone" href="{% url 'pizzas:editar' pizza.pk %}" aria-label="Editar {{ pizza.nome }}" title="Editar"><i class="ph ph-pencil-simple" aria-hidden="true"></i></a>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="vazio">
+  <p class="vazio__texto">Nenhuma pizza ativa cadastrada.</p>
+  <a class="botao botao--pequeno botao--primario" href="{{ url_nova }}">Cadastrar a primeira pizza</a>
+</div>
+{% endif %}
 {% endblock %}

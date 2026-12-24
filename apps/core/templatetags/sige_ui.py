@@ -41,3 +41,9 @@ def preco_unidade(custo, unidade):
         str(unidade).upper(), (Decimal("1"), str(unidade).lower())
     )
     return f"{reais(numero * fator)}/{rotulo}"
+
+
+@register.filter
+def com_saldo_negativo(ingredientes):
+    """Só os ingredientes da lista com saldo abaixo de zero (para a faixa de alerta)."""
+    return [item for item in ingredientes if item.estoque_negativo]

@@ -1,9 +1,10 @@
 from decimal import Decimal
+from types import SimpleNamespace
 
 from django.template import Context, Template
 from django.test import SimpleTestCase
 
-from apps.core.templatetags.sige_ui import preco_unidade, reais
+from apps.core.templatetags.sige_ui import com_saldo_negativo, preco_unidade, reais
 
 
 class FiltrosSigeUiTests(SimpleTestCase):
@@ -16,6 +17,13 @@ class FiltrosSigeUiTests(SimpleTestCase):
         self.assertEqual(preco_unidade(Decimal("0.045"), "G"), "R$ 45,00/kg")
         self.assertEqual(preco_unidade(Decimal("0.012"), "ML"), "R$ 12,00/L")
         self.assertEqual(preco_unidade(Decimal("1.5"), "UN"), "R$ 1,50/un")
+
+    def test_com_saldo_negativo_filtra_a_lista(self):
+        itens = [
+            SimpleNamespace(nome="Azeitona", estoque_negativo=True),
+            SimpleNamespace(nome="Queijo", estoque_negativo=False),
+        ]
+        self.assertEqual([item.nome for item in com_saldo_negativo(itens)], ["Azeitona"])
 
     def test_partials_de_ui_renderizam(self):
         html = Template(

@@ -1,33 +1,46 @@
 {% extends 'base.html' %}
+{% load static sige_ui %}
 {% block title %}Importação confirmada | Pizzaria Murilo's{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/telas/estoque.css' %}">{% endblock %}
 {% block trilha %}Estoque › Entradas (planilha) · <b>Entrada registrada</b>{% endblock %}
 {% block content %}
-<h1 class="h2 mb-3">Importação #{{ importacao.pk }}</h1>
-<div class="card p-4 mb-4">
-  <p><strong>Tipo:</strong> {{ importacao.get_tipo_display }}</p>
-  <p><strong>Arquivo:</strong> {{ importacao.nome_arquivo }}</p>
-  <p><strong>Confirmada em:</strong> {{ importacao.criado_em|date:"d/m/Y H:i" }}</p>
-  {% if importacao.repeticao_autorizada %}<p><strong>Repetição:</strong> autorizada na confirmação</p>{% endif %}
-  <p class="mb-0"><strong>Usuário:</strong> {{ importacao.usuario.email }}</p>
+<a class="voltar" href="{% url 'ingredientes:importar' %}"><i class="ph ph-arrow-left" aria-hidden="true"></i>Entradas no estoque</a>
+{% with numero=importacao.pk|stringformat:"s" %}{% include "includes/ui.html#cabecalho" with subtitulo="Entrada registrada" titulo="Importação #"|add:numero %}{% endwith %}
+
+<div class="kpis">
+  {% include "includes/ui.html#kpi" with rotulo="Itens" icone="ph-package" valor=itens|length nota="Ingredientes atualizados" %}
+  {% include "includes/ui.html#kpi" with rotulo="Tipo" icone="ph-file-text" valor=importacao.get_tipo_display nota=importacao.repeticao_autorizada|yesno:"Repetição autorizada na confirmação," %}
+  {% include "includes/ui.html#kpi" with rotulo="Confirmada em" icone="ph-calendar-check" valor=importacao.criado_em|date:"d/m/Y H:i" nota=importacao.usuario.email %}
 </div>
-<div class="table-responsive">
-  <table class="table table-striped align-middle">
-    <thead><tr><th>Ingrediente</th><th>Unidade</th><th>Quantidade informada</th><th>Saldo anterior</th><th>Saldo atual</th><th>Custo informado</th><th>Custo anterior</th><th>Custo atual</th></tr></thead>
+<p class="nota importacao__arquivo"><i class="ph ph-microsoft-excel-logo" aria-hidden="true"></i> Arquivo: <strong>{{ importacao.nome_arquivo }}</strong></p>
+
+<div class="cartao cartao--tabela">
+  <table class="tabela">
+    <thead>
+      <tr>
+        <th scope="col">Ingrediente</th>
+        <th scope="col" class="direita">Quantidade informada</th>
+        <th scope="col" class="direita">Saldo (antes → depois)</th>
+        <th scope="col" class="direita">Custo informado</th>
+        <th scope="col" class="direita">Custo (antes → depois)</th>
+      </tr>
+    </thead>
     <tbody>
       {% for item in itens %}
       <tr>
-        <td>{{ item.nome_ingrediente }}</td>
-        <td>{{ item.unidade }}</td>
-        <td>{{ item.quantidade|floatformat:"-2" }}</td>
-        <td>{{ item.saldo_anterior|floatformat:"-2" }}</td>
-        <td>{{ item.saldo_posterior|floatformat:"-2" }}</td>
-        <td>R$ {{ item.custo_unitario|floatformat:2 }}</td>
-        <td>R$ {{ item.custo_anterior|floatformat:2 }}</td>
-        <td>R$ {{ item.custo_posterior|floatformat:2 }}</td>
+        <td><strong>{{ item.nome_ingrediente }}</strong><span class="tabela__sub">{{ item.get_unidade_display }}</span></td>
+        <td class="direita num">{{ item.quantidade|floatformat:"-2g" }} {{ item.unidade }}</td>
+        <td class="direita num">{{ item.saldo_anterior|floatformat:"-2g" }} → <strong>{{ item.saldo_posterior|floatformat:"-2g" }}</strong></td>
+        <td class="direita num">{{ item.custo_unitario|preco_unidade:item.unidade }}</td>
+        <td class="direita num">{{ item.custo_anterior|preco_unidade:item.unidade }} → <strong>{{ item.custo_posterior|preco_unidade:item.unidade }}</strong></td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
-<a href="{% url 'ingredientes:listar' %}" class="btn btn-outline-secondary">Voltar aos ingredientes</a>
+
+<div class="cabecalho__acoes">
+  <a href="{% url 'core:movimentacoes' %}" class="botao">Ver movimentações</a>
+  <a href="{% url 'ingredientes:listar' %}" class="botao botao--escuro">Voltar aos ingredientes</a>
+</div>
 {% endblock %}

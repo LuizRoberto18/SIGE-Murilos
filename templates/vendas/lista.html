@@ -1,32 +1,56 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Vendas | Pizzaria Murilo's{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/telas/vendas.css' %}">{% endblock %}
 {% block trilha %}Hoje › <b>Vendas</b>{% endblock %}
 {% block content %}
-<div class="page-header">
-  <div>
-    <p class="page-eyebrow">Operação</p>
-    <h1 class="h2">Vendas</h1>
-    <p class="text-muted mb-0">Consulte e atualize as vendas registradas.</p>
-  </div>
+{% url 'vendas:novo' as url_nova %}
+{% include "includes/ui.html#cabecalho" with subtitulo="Registros de venda por dia, semana ou mês" titulo="Vendas" acao_url=url_nova acao_rotulo="Nova venda" acao_icone="ph-plus" %}
+
+{% if periodos %}
+<div class="chips" role="group" aria-label="Filtrar por tipo de registro" data-filtro-tabela="tabela-vendas" hidden>
+  <button type="button" class="chip" aria-pressed="true" data-filtro="">Todos <span class="chip__qtd" data-filtro-qtd></span></button>
+  <button type="button" class="chip" aria-pressed="false" data-filtro="dia">Dia <span class="chip__qtd" data-filtro-qtd></span></button>
+  <button type="button" class="chip" aria-pressed="false" data-filtro="semana">Semana <span class="chip__qtd" data-filtro-qtd></span></button>
+  <button type="button" class="chip" aria-pressed="false" data-filtro="mes">Mês <span class="chip__qtd" data-filtro-qtd></span></button>
 </div>
-<div class="table-responsive">
-  <table class="table table-striped align-middle">
-    <thead><tr><th>Tipo</th><th>Data inicial</th><th>Data final</th><th>Pedidos</th><th>Pizzas</th><th>Registrado por</th><th>Ações</th></tr></thead>
+
+<div class="cartao cartao--tabela">
+  <table class="tabela" id="tabela-vendas">
+    <thead>
+      <tr>
+        <th scope="col">Período</th>
+        <th scope="col">Tipo</th>
+        <th scope="col" class="direita">Pedidos</th>
+        <th scope="col" class="direita">Pizzas</th>
+        <th scope="col">Registrado por</th>
+        <th scope="col"><span class="visually-hidden">Ações</span></th>
+      </tr>
+    </thead>
     <tbody>
       {% for periodo in periodos %}
-      <tr>
-        <td>{{ periodo.get_tipo_display }}</td>
-        <td>{{ periodo.data_inicio|date:"d/m/Y" }}</td>
-        <td>{{ periodo.data_fim|date:"d/m/Y" }}</td>
-        <td>{{ periodo.total_pedidos }}</td>
-        <td>{{ periodo.total_pizzas }} tipos</td>
-        <td>{{ periodo.usuario.email }}</td>
-        <td><div class="table-actions"><a class="btn btn-sm btn-outline-secondary" href="{% url 'vendas:editar' periodo.pk %}">Editar</a><a class="btn btn-sm btn-brand" href="{% url 'vendas:pizzas' periodo.pk %}">Informar pizzas</a></div></td>
+      <tr data-situacao="{{ periodo.tipo|lower }}">
+        <td><strong>{% if periodo.data_inicio == periodo.data_fim %}{{ periodo.data_inicio|date:"d/m/Y" }}{% else %}{{ periodo.data_inicio|date:"d/m" }} a {{ periodo.data_fim|date:"d/m/Y" }}{% endif %}</strong></td>
+        <td><span class="selo">{{ periodo.get_tipo_display }}</span></td>
+        <td class="direita num">{{ periodo.total_pedidos }}</td>
+        <td class="direita num">{% if periodo.total_pizzas %}{{ periodo.total_pizzas }} tipo{{ periodo.total_pizzas|pluralize }}{% else %}<span class="texto-negativo">Nenhuma</span>{% endif %}</td>
+        <td class="vendas__usuario">{{ periodo.usuario.email }}</td>
+        <td>
+          <div class="tabela__acoes">
+            <a class="botao botao--pequeno{% if periodo.total_pizzas %} botao--escuro{% else %} botao--primario{% endif %}" href="{% url 'vendas:pizzas' periodo.pk %}">{% if periodo.total_pizzas %}Pizzas vendidas{% else %}Informar pizzas{% endif %}</a>
+            <a class="botao botao--pequeno botao--icone" href="{% url 'vendas:editar' periodo.pk %}" aria-label="Editar venda de {{ periodo.data_inicio|date:'d/m/Y' }}" title="Editar"><i class="ph ph-pencil-simple" aria-hidden="true"></i></a>
+          </div>
+        </td>
       </tr>
-      {% empty %}
-      <tr><td class="empty-state" colspan="7">Nenhuma venda registrada. Use “Nova venda” no menu para começar.</td></tr>
       {% endfor %}
     </tbody>
   </table>
+  <p class="vazio tabela__vazio" data-filtro-vazio hidden>Nenhum registro deste tipo.</p>
 </div>
+{% else %}
+<div class="vazio">
+  <p class="vazio__texto">Nenhuma venda registrada ainda.</p>
+  <a class="botao botao--pequeno botao--primario" href="{{ url_nova }}">Registrar a primeira venda</a>
+</div>
+{% endif %}
 {% endblock %}

@@ -7,7 +7,7 @@
 {% url 'ingredientes:importar' as url_importar %}{% url 'ingredientes:novo' as url_novo %}
 {% include "includes/ui.html#cabecalho" with subtitulo="Tudo o que a pizzaria compra e consome" titulo="Ingredientes" sec_url=url_importar sec_rotulo="Entradas por planilha" sec_icone="ph-microsoft-excel-logo" acao_url=url_novo acao_rotulo="Novo ingrediente" acao_icone="ph-plus" %}
 
-{% with negativos=ingredientes|com_saldo_negativo %}
+{% with negativos=ingredientes|onde:"estoque_negativo" %}
 {% if negativos %}
 <div class="faixa faixa--alerta" role="alert">
   <i class="ph-fill ph-warning-circle faixa__icone" aria-hidden="true"></i>

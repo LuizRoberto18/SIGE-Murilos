@@ -44,6 +44,6 @@ def preco_unidade(custo, unidade):
 
 
 @register.filter
-def com_saldo_negativo(ingredientes):
-    """Só os ingredientes da lista com saldo abaixo de zero (para a faixa de alerta)."""
-    return [item for item in ingredientes if item.estoque_negativo]
+def onde(itens, atributo):
+    """Só os itens em que o atributo é verdadeiro. Ex.: ingredientes|onde:"estoque_negativo"."""
+    return [item for item in itens if getattr(item, atributo, False)]

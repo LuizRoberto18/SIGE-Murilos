@@ -7,6 +7,7 @@
 .nota { margin: 0; font-size: 12.5px; color: var(--ink2); }
 .texto-negativo { color: var(--tomatoInk); }
 .texto-positivo { color: var(--basil); }
+.titulo--card { font-size: 30px; }
 .secao__titulo { margin: 0; font: 700 20px/1.15 var(--fonte-titulo); letter-spacing: -.02em; }
 .cartao__topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 14px; }
 .cartao__topo .nota { margin-top: 2px; }
@@ -23,6 +24,7 @@
 .vazio__texto { margin: 0; }
 
 /* Tabelas: números à direita e tabulares; célula com ações */
+.cartao--tabela { position: relative; } /* prende textos visually-hidden dentro do card que rola */
 .tabela .num, .tabela td.direita { font-variant-numeric: tabular-nums; }
 .tabela__acoes { display: flex; gap: 6px; justify-content: flex-end; white-space: nowrap; }
 .tabela tfoot td { height: 52px; padding: 0 12px; border-top: 1.5px solid var(--line); font-weight: 700; }
@@ -53,7 +55,7 @@
 .filtros .campo { flex: 1 1 170px; max-width: 260px; }
 .filtros__acoes { display: flex; gap: 8px; }
 @media (max-width: 575.98px) { .filtros .campo { flex-basis: 100%; max-width: none; } }
-.filtros input, .filtros select { min-height: 44px; width: 100%; border-radius: 999px; border: 1.5px solid var(--line);
+.filtros input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .filtros select { min-height: 44px; width: 100%; border-radius: 999px; border: 1.5px solid var(--line);
   background: transparent; color: var(--ink); padding: 0 18px; font: 400 14px var(--fonte-texto); }
 .filtros input:focus, .filtros select:focus { outline: none; border-color: var(--ink); }
 .campo .errorlist, .filtros .errorlist { list-style: none; margin: 0; padding: 0 6px; color: var(--tomatoInk); font-weight: 600; }
@@ -68,3 +70,16 @@
   .cabecalho__acoes { width: 100%; }
   .cabecalho__acoes .botao { flex: 1; }
 }
+
+/* Transição: o style.css antigo tem regras globais "form label", "form input[type=checkbox]" e
+   "form input:focus" mais específicas que os componentes. Estas desfazem o efeito delas nos
+   componentes novos; saem junto com o style.css na UI-7. */
+form label.interruptor { display: flex; margin: 0; font-size: inherit; font-weight: inherit; color: var(--ink); }
+form .interruptor input[type="checkbox"] { width: 42px; height: 24px; margin: 0; }
+form label.chip { display: inline-flex; margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+form .segmentado > label { display: inline-flex; margin: 0; font-size: 13px; font-weight: 700; color: var(--ink2); }
+form label.botao { display: inline-flex; margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+form label.botao--escuro { color: var(--bg); }
+form .campo > label, form .rotulo { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--ink2); }
+form .rotulo { font-size: 12px; }
+.formulario input:focus, .formulario select:focus, .filtros input:focus, .filtros select:focus { box-shadow: none; background-color: transparent; }

@@ -1,48 +1,71 @@
 {% extends 'base.html' %}
+{% load static sige_ui %}
 {% block title %}Margens das pizzas | Pizzaria Murilo's{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/telas/cozinha.css' %}">{% endblock %}
+{% block trilha %}Cozinha › <b>Margens</b>{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <div>
-    <h1 class="h2 mb-1">Margens das pizzas</h1>
-    <p class="text-muted mb-0">Ranking calculado com os custos atuais dos ingredientes.</p>
-  </div>
-  <a class="btn btn-outline-secondary" href="{% url 'pizzas:listar' %}">Voltar para pizzas</a>
+{% url 'pizzas:listar' as url_pizzas %}
+{% include "includes/ui.html#cabecalho" with subtitulo="Ranking calculado com os custos atuais dos ingredientes" titulo="Custos e margens" sec_url=url_pizzas sec_rotulo="Pizzas e fichas" sec_icone="ph-pizza" %}
+
+{% if ranking %}
+<div class="kpis">
+  {% with maior=ranking|first menor=ranking|last %}
+  {% include "includes/ui.html#kpi" with rotulo="Maior margem" icone="ph-trend-up" valor=maior.pizza.nome nota_antes="Margem de " nota=maior.margem|floatformat:1 nota_depois="%" %}
+  {% include "includes/ui.html#kpi" with rotulo="Menor margem" icone="ph-trend-down" valor=menor.pizza.nome nota_antes="Margem de " nota=menor.margem|floatformat:1 nota_depois="%" %}
+  {% endwith %}
+  {% with lucro=ranking|dictsortreversed:"lucro"|first %}
+  {% include "includes/ui.html#kpi" with rotulo="Quem mais deixa dinheiro" icone="ph-coins" destaque=True valor=lucro.pizza.nome nota=lucro.lucro|reais nota_depois=" de lucro por pizza" %}
+  {% endwith %}
 </div>
 
-<div class="table-responsive">
-  <table class="table table-striped align-middle">
+<div class="cartao cartao--tabela">
+  <table class="tabela">
     <thead>
       <tr>
-        <th>Posição</th>
-        <th>Pizza</th>
-        <th>Preço de venda (R$)</th>
-        <th>Custo atual (R$)</th>
-        <th>Lucro unitário (R$)</th>
-        <th>Margem (%)</th>
+        <th scope="col">Posição</th>
+        <th scope="col">Pizza</th>
+        <th scope="col" class="direita">Preço de venda (R$)</th>
+        <th scope="col" class="direita">Custo atual (R$)</th>
+        <th scope="col" class="direita">Lucro unitário (R$)</th>
+        <th scope="col">Margem (%)</th>
       </tr>
     </thead>
     <tbody>
       {% for item in ranking %}
       <tr>
-        <td>{{ forloop.counter }}º</td>
+        <td><span class="posicao{% if forloop.first %} posicao--ouro{% endif %}">{{ forloop.counter }}º</span></td>
         <td><a href="{% url 'pizzas:custo' item.pizza.pk %}">{{ item.pizza.nome }}</a></td>
-        <td>R$ {{ item.pizza.preco_venda|floatformat:2 }}</td>
-        <td>R$ {{ item.custo|floatformat:2 }}</td>
-        <td class="{% if item.lucro < 0 %}text-danger{% else %}text-success{% endif %}">R$ {{ item.lucro|floatformat:2 }}</td>
-        <td class="{% if item.margem < 0 %}text-danger{% else %}text-success{% endif %}">{{ item.margem|floatformat:2 }}%</td>
+        <td class="direita num">{{ item.pizza.preco_venda|reais }}</td>
+        <td class="direita num">{{ item.custo|reais }}</td>
+        <td class="direita num{% if item.lucro < 0 %} texto-negativo{% endif %}">{{ item.lucro|reais }}</td>
+        <td>
+          <span class="ranking__margem">
+            <span class="barra {% if item.margem >= 60 %}barra--ok{% elif item.margem >= 45 %}barra--ouro{% else %}barra--alerta{% endif %}" aria-hidden="true"><span style="width: {% if item.margem > 0 %}{{ item.margem|stringformat:'f' }}{% else %}0{% endif %}%"></span></span>
+            <span class="num{% if item.margem < 0 %} texto-negativo{% endif %}">{{ item.margem|floatformat:2 }}%</span>
+          </span>
+        </td>
       </tr>
-      {% empty %}
-      <tr><td class="empty-state" colspan="6">Nenhuma pizza com ficha técnica está disponível para o ranking.</td></tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
+<ul class="legenda-margem" aria-label="Faixas de margem">
+  <li><span class="selo selo--ok">60% ou mais</span></li>
+  <li><span class="selo selo--ouro">45 a 59%</span></li>
+  <li><span class="selo selo--alerta">abaixo de 45%</span></li>
+</ul>
+{% else %}
+<div class="vazio"><p class="vazio__texto">Nenhuma pizza com ficha técnica está disponível para o ranking.</p></div>
+{% endif %}
 
 {% if pendentes %}
-<div class="alert alert-warning mt-3">
-  <strong>Fichas pendentes:</strong>
-  {% for pizza in pendentes %}<a href="{% url 'pizzas:ficha' pizza.pk %}">{{ pizza.nome }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.
-  Configure ao menos um ingrediente para calcular a margem.
+<div class="faixa faixa--ouro" role="note">
+  <i class="ph-fill ph-warning-circle faixa__icone" aria-hidden="true"></i>
+  <p class="faixa__texto">
+    <strong>Fichas pendentes:</strong>
+    {% for pizza in pendentes %}<a href="{% url 'pizzas:ficha' pizza.pk %}">{{ pizza.nome }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.
+    Configure ao menos um ingrediente para calcular a margem.
+  </p>
 </div>
 {% endif %}
 {% endblock %}

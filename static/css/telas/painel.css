@@ -1,0 +1,78 @@
+/* Painel (core/dashboard.html): abas Vendas | Estoque, Curva ABC, gráfico e saúde do estoque.
+   Só tokens; larguras e alturas das barras vêm dos dados (style="width|height: N%"). */
+
+.painel__abas { align-self: flex-start; }
+.painel__abas > button { display: inline-flex; align-items: center; gap: 6px; }
+.painel__contador { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--tomato); color: var(--onTomato);
+  font: 700 11.5px/20px var(--fonte-titulo); text-align: center; }
+.painel__aba { display: flex; flex-direction: column; gap: 20px; }
+.painel__aba[hidden] { display: none; }
+.painel__filtro-nota { flex-basis: 100%; }
+.painel__periodo { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; }
+.painel__grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+@media (max-width: 1199.98px) { .painel__grade { grid-template-columns: minmax(0, 1fr); } }
+.painel__tabela-topo { padding: 10px 12px 0; margin-bottom: 4px; }
+.painel__pizza { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+
+/* Curva ABC */
+.abc--a { background: var(--gold); }
+.abc--b { background: var(--barB); }
+.abc--c { background: var(--barC); }
+.abc__destaque { margin: 0 0 12px; font: 700 18px/1.3 var(--fonte-titulo); letter-spacing: -.01em; }
+.abc__realce { color: var(--goldInk); }
+.abc__pilha { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--surface2); }
+.abc__pilha > span { display: block; height: 100%; }
+.abc__legenda { list-style: none; margin: 10px 0 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--ink2); }
+.abc__legenda li { display: inline-flex; align-items: center; gap: 6px; }
+.abc__legenda b { color: var(--ink); }
+.abc__ponto, .grafico__ponto, .saude__ponto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.abc__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.abc__linha { display: grid; grid-template-columns: 24px minmax(0, 1.4fr) minmax(60px, 1fr) auto 52px; align-items: center; gap: 12px;
+  padding: 8px 10px; border-radius: 16px; }
+.abc__linha:hover { background: var(--surface2); }
+.abc__classe--b { background: var(--barB); color: var(--ink); }
+.abc__classe--c { background: var(--barC); color: var(--ink); }
+.abc__nome { font-weight: 700; min-width: 0; }
+.abc__nome small { display: block; font-weight: 400; font-size: 12px; color: var(--ink2); }
+.abc__barra { height: 8px; }
+.abc__barra > .abc--a { background: var(--gold); }
+.abc__barra > .abc--b { background: var(--barB); }
+.abc__barra > .abc--c { background: var(--barC); }
+.abc__valor, .abc__pct { text-align: right; }
+.abc__pct { color: var(--ink2); }
+@media (max-width: 575.98px) {
+  .abc__linha { grid-template-columns: 24px minmax(0, 1fr) auto; }
+  .abc__barra, .abc__pct { display: none; }
+}
+
+/* Gráfico de colunas: faturamento x custo */
+.grafico__legenda { list-style: none; margin: 0; padding: 0; display: flex; gap: 14px; font-size: 12.5px; color: var(--ink2); }
+.grafico__legenda li { display: inline-flex; align-items: center; gap: 6px; }
+.grafico--faturamento { background: var(--gold); }
+.grafico--custo { background: var(--barB); }
+.grafico { display: flex; align-items: stretch; gap: 8px; height: 260px; overflow-x: auto; padding-bottom: 4px; }
+.grafico__coluna { flex: 1 0 56px; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 56px; }
+.grafico__valor { font-size: 11.5px; color: var(--ink2); min-height: 14px; }
+.grafico__barras { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 4px;
+  border-bottom: 1.5px solid var(--line); }
+.grafico__barras > span { display: block; width: 38%; max-width: 22px; border-radius: 8px 8px 0 0; }
+.grafico__rotulo { font-size: 11px; line-height: 1.2; color: var(--ink2); text-align: center; min-height: 2.4em; }
+
+/* Estoque: lista de atenção e saúde */
+.atencao { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.atencao__item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 10px 12px;
+  border-radius: 16px; color: var(--ink); text-decoration: none; }
+.atencao__item:hover { background: var(--surface2); color: var(--ink); }
+.atencao__nome small { display: block; font-size: 12px; color: var(--ink2); }
+.atencao__saldo { text-align: right; }
+@media (max-width: 575.98px) {
+  .atencao__item { grid-template-columns: minmax(0, 1fr) auto; }
+  .atencao__item .selo { grid-column: 1 / -1; justify-self: start; }
+}
+.saude--ok { background: var(--basil); }
+.saude--baixo { background: var(--gold); }
+.saude--negativo { background: var(--tomato); }
+.saude__barra { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--surface2); }
+.saude__barra > span { display: block; height: 100%; }
+.saude__legenda { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.saude__legenda li { display: flex; align-items: center; gap: 8px; }

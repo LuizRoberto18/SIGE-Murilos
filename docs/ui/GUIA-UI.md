@@ -878,6 +878,27 @@ Vários testes verificam textos das telas. Quando o rótulo do guia conflitar co
 pode conter as palavras "Inativo", "Inativa" ou "Sem ficha", que alguns testes verificam que
 **não** aparecem.
 
+### Estado na versão 1.0.0
+
+- O `style.css` antigo foi removido (UI-7). Os estilos ficam em `tokens.css`,
+  `bootstrap-sige.css`, `sige.css` (igual ao guia), `shell.css`, `componentes.css`
+  (extensões compartilhadas: formulário, filtros, paginação, faixa, vazio, tabela) e um
+  arquivo por grupo de telas em `static/css/telas/` (`login`, `painel`, `estoque`,
+  `cozinha`, `vendas`), carregado pelo `{% block estilos %}`.
+- Partials em `templates/includes/ui.html`: `cabecalho`, `kpi`, `selo_estoque`,
+  `selo_margem`, `vazio` e `faixa`.
+- Filtros em `sige_ui.py`: `reais` (R$ 1.234,50), `preco_unidade` (R$/kg, R$/L, R$/un) e
+  `onde` (filtra uma lista por um atributo verdadeiro).
+- O único estilo inline permitido é a largura/altura de barras calculada a partir dos dados.
+- Seletores de tela que sobrescrevem `.campo input` ou `.formulario input` do guia precisam
+  ter especificidade igual ou maior (o do guia é (0,4,1)).
+
+**Ficou fora da 1.0.0** porque exigiria dados ou funções que as views ainda não fornecem:
+custo estimado da compra e "Imprimir lista" (O que comprar), "Acaba em N dias", custo por
+linha da ficha técnica, barra proporcional do consumo (misturaria unidades), aviso "gerou
+saldo negativo" na venda e fotos das pizzas. As telas do protótipo que não existem no
+projeto também ficam para depois.
+
 ## Protótipo aprovado: telas e diferenças
 
 Fonte: <https://claude.ai/artifact/MEtpCi6GaDsfZyHYxyBYwh> (21 telas, temas Cantina e Forno).

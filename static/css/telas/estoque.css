@@ -1,0 +1,60 @@
+/* Telas de estoque: Movimentações, Ingredientes, Entradas por planilha e O que comprar. Só tokens. */
+
+/* Filtros com chips de rádio (a escolha continua sendo um <input type="radio"> enviado por GET) */
+.filtros-bloco { display: flex; flex-direction: column; gap: 16px; }
+.filtros-bloco__origem { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.filtros-bloco__origem legend { float: none; width: auto; margin: 0 0 8px; padding: 0; }
+.chip--radio { position: relative; }
+.chip--radio input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.chip--radio:has(input:checked) { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chip--radio:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* Movimentações: tipo com ícone e cor (sempre com texto) */
+.tipo-mov { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; white-space: nowrap; }
+.tipo-mov i { font-size: 18px; color: var(--ink2); }
+.tipo-mov--entrada i { color: var(--basil); }
+.tipo-mov--contagem i { color: var(--gold); }
+.mov__usuario { font-size: 12.5px; color: var(--ink2); }
+.tabela td.direita, .tabela td:first-child { white-space: nowrap; }
+.tabela__sub--quebra { white-space: normal; min-width: 150px; }
+
+/* Entradas por planilha: área de envio com o <input type="file"> real dentro do rótulo */
+.envio__icone { font-size: 40px; color: var(--basil); flex: none; }
+.envio__texto { flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.envio__texto .errorlist { list-style: none; margin: 0; padding: 0; color: var(--tomatoInk); font-weight: 600; }
+.envio__arquivo { font-weight: 700; }
+.envio__arquivo:empty { display: none; }
+.envio__acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.envio__escolher { position: relative; }
+.envio__escolher input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.envio__escolher:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+.envio__topo-tabela { padding: 10px 12px 0; }
+.tabela__validacao { white-space: normal; min-width: 180px; }
+
+/* Painel lateral da prévia: resumo e confirmação */
+.resumo { margin: 12px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.resumo > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 14px; background: var(--surface2); }
+.resumo dt { margin: 0; font-weight: 600; color: var(--ink2); }
+.resumo dd { margin: 0; font-size: 18px; }
+.confirmar, .confirmar__form { display: flex; flex-direction: column; gap: 12px; }
+.confirmar__tipo { border: 0; margin: 0; padding: 0; min-width: 0; }
+.confirmar__tipo legend { float: none; width: auto; margin: 0 0 8px; padding: 0; }
+.confirmar__explica { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.confirmar__botao { width: 100%; }
+.segmentado--radio > label { display: inline-flex; align-items: center; position: relative; }
+.segmentado--radio input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.segmentado--radio > label:has(input:checked) { background: var(--ink); color: var(--bg); }
+.segmentado--radio > label:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* Resultado da importação */
+.importacao__arquivo { display: flex; align-items: center; gap: 6px; }
+
+/* O que comprar: "Comprar para [−] N dias [+]" */
+.cobertura { align-items: center; }
+.cobertura .errorlist { flex-basis: 100%; list-style: none; margin: 0; padding: 0; color: var(--tomatoInk); font-weight: 600; text-align: right; }
+.cobertura .passo-a-passo input.form-control[type="number"], .passo-a-passo input { width: 64px; min-height: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none;
+  background: transparent; -moz-appearance: textfield; appearance: textfield; }
+.passo-a-passo input::-webkit-outer-spin-button, .passo-a-passo input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.passo-a-passo input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 8px; }
+.cobertura__dias { padding-right: 8px; font-weight: 600; color: var(--ink2); }
+.compras__comprar { font-family: var(--fonte-titulo); font-weight: 700; font-size: 15px; }

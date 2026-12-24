@@ -21,27 +21,42 @@
   <link rel="stylesheet" href="{% static 'vendor/bootstrap-5.3.3/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/phosphor-2.1.1/regular/style.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/phosphor-2.1.1/fill/style.css' %}">
-  {# style.css antigo vem ANTES dos tokens (transição até a UI-7) #}
-  <link rel="stylesheet" href="{% static 'css/style.css' %}">
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'css/bootstrap-sige.css' %}">
   <link rel="stylesheet" href="{% static 'css/sige.css' %}">
+  <link rel="stylesheet" href="{% static 'css/shell.css' %}">
+  <link rel="stylesheet" href="{% static 'css/componentes.css' %}">
   {% block estilos %}{% endblock %}
   <script src="{% static 'js/app.js' %}" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#conteudo-principal">Ir para o conteúdo</a>
   {% block corpo %}
-  {% include 'includes/navbar.html' %}
-  <div class="app-shell">
+  <div class="{% if user.is_authenticated %}shell{% else %}publico{% endif %}">
     {% if user.is_authenticated %}{% include 'includes/sidebar.html' %}{% endif %}
-    <main class="app-main" id="conteudo-principal" tabindex="-1">
-      <div class="content-wrap">
-        {% include 'includes/messages.html' %}
+    <div class="conteudo">
+      {% if user.is_authenticated %}
+      {# Topo fica AQUI (e não num include) para que cada tela preencha o bloco "trilha" #}
+      <header class="topo">
+        <button class="menu-toggle" type="button" data-menu-toggle aria-label="Abrir menu" aria-controls="menu-principal" aria-expanded="false">
+          <span class="menu-toggle-lines" aria-hidden="true"></span>
+        </button>
+        <div class="topo__trilha">{% block trilha %}{% endblock %}</div>
+        <div class="topo__acoes">
+          <a class="botao botao--pequeno" href="{% url 'vendas:novo' %}"><i class="ph ph-plus-circle" aria-hidden="true"></i>Nova venda</a>
+          <div class="segmentado" role="group" aria-label="Tema">
+            <button type="button" data-tema-escolher="forno" aria-pressed="false"><i class="ph ph-moon" aria-hidden="true"></i> <span class="tema__nome">Forno</span></button>
+            <button type="button" data-tema-escolher="cantina" aria-pressed="true"><i class="ph ph-sun" aria-hidden="true"></i> <span class="tema__nome">Cantina</span></button>
+          </div>
+        </div>
+      </header>
+      {% endif %}
+      <main class="{% if user.is_authenticated %}pagina{% endif %}" id="conteudo-principal" tabindex="-1">
         {% block content %}{% endblock %}
-      </div>
-    </main>
+      </main>
+    </div>
   </div>
+  {% include 'includes/messages.html' %}
   {% endblock corpo %}
   {% block scripts %}{% endblock %}
 </body>

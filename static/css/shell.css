@@ -1,0 +1,81 @@
+/* static/css/shell.css — moldura das telas internas: menu lateral vinho + topo + conteúdo.
+   Bloco "Layout (CSS)" do guia (seção 4), mais as classes que substituem os estilos inline
+   dos snippets de sidebar.html e messages.html (ver "Correções no próprio guia"). */
+
+/* Layout: menu lateral vinho + topo + conteúdo (substitui .app-shell/.sidebar/.topbar atuais) */
+.shell { display: flex; min-height: 100vh; }
+.menu { width: var(--menu-largura); flex: none; background: var(--chrome); color: var(--chromeInk);
+  display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+.menu__faixa { height: 10px; flex: none; background: var(--pattern); }
+.menu__marca { display: flex; align-items: center; gap: 12px; padding: 18px 14px 16px; color: inherit; text-decoration: none; }
+.menu__marca img { width: 58px; height: 58px; border-radius: 50%; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.menu__nome { font: 700 22px/1 var(--fonte-titulo); letter-spacing: -.025em; }
+.menu__nome small { display: block; font: 400 12px var(--fonte-texto); color: var(--chromeInk2); margin-top: 4px; }
+.menu nav { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 4px 14px 10px; scrollbar-width: none; }
+.menu__grupo { padding: 0 14px 5px; font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--chromeInk2); }
+.menu__item { display: flex; align-items: center; gap: 11px; height: 36px; padding: 0 14px; border-radius: 999px;
+  color: var(--chromeInk2); font-weight: 500; text-decoration: none; }
+.menu__item:hover { color: var(--chromeInk); }
+.menu__item[aria-current="page"] { background: var(--chromeActive); color: var(--chromeActiveInk); font-weight: 700; }
+.menu__item i, .menu__item svg { font-size: 18px; width: 18px; height: 18px; }
+.menu__contador { margin-left: auto; min-width: 24px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--chromeBadge);
+  font: 700 12px/22px var(--fonte-titulo); text-align: center; }
+.menu__contador--alerta { background: var(--tomato); color: var(--onTomato); }
+.menu__usuario { margin: 10px 14px 14px; padding: 9px 10px; border-radius: 999px; background: var(--chromeBadge); display: flex; align-items: center; gap: 10px; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: #E5A93C; color: #3A1A0C; display: grid; place-items: center; font: 700 13px/1 var(--fonte-titulo); flex: none; }
+.conteudo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topo { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; min-height: var(--topo-altura);
+  padding: 0 32px; border-bottom: 1px solid var(--line); background: var(--bg); flex-wrap: wrap; }
+.topo__trilha { font-size: 13.5px; color: var(--ink2); }
+.topo__trilha b { color: var(--ink); }
+.topo__acoes { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.pagina { padding: 28px 32px 56px; width: 100%; max-width: var(--conteudo-max); display: flex; flex-direction: column; gap: 20px; }
+.publico .conteudo { min-height: 100vh; }
+.skip-link { position: fixed; z-index: 1100; top: 12px; left: 12px; padding: 10px 16px; border-radius: 999px;
+  background: var(--ink); color: var(--bg); transform: translateY(-150%); }
+.skip-link:focus { transform: none; }
+.menu-toggle { display: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); }
+.menu-toggle-lines, .menu-toggle-lines::before, .menu-toggle-lines::after { display: block; width: 16px; height: 2px; margin: auto; background: var(--ink); border-radius: 2px; position: relative; }
+.menu-toggle-lines::before, .menu-toggle-lines::after { content: ""; position: absolute; left: 0; }
+.menu-toggle-lines::before { top: -5px; } .menu-toggle-lines::after { top: 5px; }
+.sidebar-backdrop { display: none; }
+/* Celular / tablet: o menu vira gaveta (reaproveita o JS atual: body.nav-open) */
+@media (max-width: 991.98px) {
+  .menu-toggle { display: inline-grid; place-items: center; }
+  .menu { position: fixed; z-index: 1040; left: 0; transform: translateX(-100%); transition: transform .2s; }
+  body.nav-open .menu { transform: none; }
+  body.nav-open .sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 1035; background: rgba(20, 10, 6, .45); }
+  .topo, .pagina { padding-inline: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .menu { transition: none; } }
+
+/* ---- Complementos do repositório (no lugar dos estilos inline do guia) ---- */
+
+/* Rodapé do menu: e-mail truncado e botão Sair só com ícone */
+.menu__email { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+.menu__usuario form { margin: 0; }
+.menu__sair, .menu__sair:hover { background: transparent; border: 0; color: var(--chromeInk2); }
+.menu__sair:hover { color: var(--chromeInk); }
+.menu__sair i { font-size: 18px; }
+
+/* Avisos flutuantes: ícone colorido pela borda do aviso e texto ocupando o espaço */
+.aviso__icone { font-size: 22px; flex: none; color: var(--basil); }
+.aviso--alerta .aviso__icone { color: var(--tomatoInk); }
+.aviso--info .aviso__icone { color: var(--ink2); }
+.aviso__texto { flex: 1; }
+@media (max-width: 575.98px) {
+  .avisos { left: 16px; right: 16px; bottom: 16px; align-items: stretch; }
+  .aviso { max-width: none; }
+}
+
+/* Gaveta aberta: a página de trás não rola */
+@media (max-width: 991.98px) {
+  body.nav-open { overflow: hidden; }
+}
+
+/* Celular estreito: o seletor de tema mostra só os ícones (o nome fica para leitores de tela) */
+@media (max-width: 575.98px) {
+  .topo { padding-block: 10px; }
+  .topo__trilha { display: none; } /* o título da página e o item ativo do menu já situam */
+  .tema__nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

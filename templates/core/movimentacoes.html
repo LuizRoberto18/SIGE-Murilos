@@ -1,42 +1,88 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Movimentações de estoque | Pizzaria Murilo's{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/telas/estoque.css' %}">{% endblock %}
+{% block trilha %}Estoque › <b>Movimentações</b>{% endblock %}
 {% block content %}
-<h1 class="h2 mb-3">Movimentações de estoque</h1>
-<form method="get" class="card p-3 mb-4">
-  <div class="row g-3 align-items-end">
-    <div class="col-md-3"><label for="{{ form.origem.id_for_label }}">Origem</label>{{ form.origem }}</div>
-    <div class="col-md-3"><label for="{{ form.ingrediente.id_for_label }}">Ingrediente</label>{{ form.ingrediente }}</div>
-    <div class="col-md-2"><label for="{{ form.data_inicio.id_for_label }}">Data inicial</label>{{ form.data_inicio }}</div>
-    <div class="col-md-2"><label for="{{ form.data_fim.id_for_label }}">Data final</label>{{ form.data_fim }}{{ form.data_fim.errors }}</div>
-    <div class="col-md-2 d-flex gap-2"><button class="btn btn-brand" type="submit">Filtrar</button><a class="btn btn-outline-secondary" href="{% url 'core:movimentacoes' %}">Limpar</a></div>
+{% include "includes/ui.html#cabecalho" with subtitulo="Entradas, contagens e baixas de cada ingrediente" titulo="Movimentações" %}
+
+<form method="get" class="cartao filtros-bloco" data-filtro-auto>
+  <fieldset class="filtros-bloco__origem">
+    <legend class="rotulo">Origem</legend>
+    <div class="chips">
+      {% for valor, rotulo in form.origem.field.choices %}
+      <label class="chip chip--radio">
+        <input type="radio" name="{{ form.origem.html_name }}" value="{{ valor }}"{% if form.origem.value|default:'' == valor %} checked{% endif %}>
+        {% if valor %}{{ rotulo }}{% else %}Todas{% endif %}
+      </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <div class="filtros">
+    <div class="campo">
+      <label for="{{ form.ingrediente.id_for_label }}">Ingrediente</label>
+      {{ form.ingrediente }}
+    </div>
+    <div class="campo">
+      <label for="{{ form.data_inicio.id_for_label }}">{{ form.data_inicio.label }}</label>
+      {{ form.data_inicio }}
+    </div>
+    <div class="campo">
+      <label for="{{ form.data_fim.id_for_label }}">{{ form.data_fim.label }}</label>
+      {{ form.data_fim }}{{ form.data_fim.errors }}
+    </div>
+    <div class="filtros__acoes">
+      <button class="botao botao--escuro" type="submit">Filtrar</button>
+      <a class="botao" href="{% url 'core:movimentacoes' %}">Limpar</a>
+    </div>
   </div>
 </form>
-<div class="table-responsive">
-  <table class="table table-striped align-middle">
-    <thead><tr><th>Data</th><th>Ingrediente</th><th>Origem</th><th>Lançamento</th><th>Usuário</th><th>Variação</th><th>Saldo anterior</th><th>Saldo posterior</th></tr></thead>
+
+{% if pagina.object_list %}
+<div class="cartao cartao--tabela">
+  <table class="tabela">
+    <thead>
+      <tr>
+        <th scope="col">Data</th>
+        <th scope="col">Tipo</th>
+        <th scope="col">Origem</th>
+        <th scope="col">Ingrediente</th>
+        <th scope="col" class="direita">Variação</th>
+        <th scope="col" class="direita">Saldo (antes → depois)</th>
+        <th scope="col">Usuário</th>
+      </tr>
+    </thead>
     <tbody>
       {% for movimento in pagina %}
       <tr>
-        <td>{{ movimento.data|date:"d/m/Y H:i" }}</td>
-        <td>{{ movimento.ingrediente }} <small class="text-muted">({{ movimento.unidade }})</small></td>
-        <td>{{ movimento.origem }}</td>
+        <td class="num-texto">{{ movimento.data|date:"d/m/Y" }}<span class="tabela__sub">{{ movimento.data|date:"H:i" }}</span></td>
+        <td>
+          <span class="tipo-mov{% if movimento.origem == 'Compra' or movimento.origem == 'Estorno de venda' %} tipo-mov--entrada{% elif movimento.origem == 'Contagem' %} tipo-mov--contagem{% endif %}">
+            <i class="ph {% if movimento.origem == 'Compra' %}ph-file-text{% elif movimento.origem == 'Contagem' %}ph-clipboard-text{% elif movimento.origem == 'Estorno de venda' %}ph-arrow-counter-clockwise{% else %}ph-receipt{% endif %}" aria-hidden="true"></i>{{ movimento.origem }}
+          </span>
+        </td>
         <td><a href="{{ movimento.origem_url }}">{{ movimento.origem_id }}</a></td>
-        <td>{{ movimento.usuario }}</td>
-        <td class="{% if movimento.diferenca < 0 %}text-danger{% elif movimento.diferenca > 0 %}text-success{% endif %}">{% if movimento.diferenca > 0 %}+{% endif %}{{ movimento.diferenca|floatformat:"-2" }}</td>
-        <td>{{ movimento.saldo_anterior|floatformat:"-2" }}</td>
-        <td>{{ movimento.saldo_posterior|floatformat:"-2" }}</td>
+        <td><strong>{{ movimento.ingrediente }}</strong><span class="tabela__sub">{{ movimento.unidade }}</span></td>
+        <td class="direita num {% if movimento.diferenca < 0 %}texto-negativo{% elif movimento.diferenca > 0 %}texto-positivo{% endif %}">{% if movimento.diferenca > 0 %}+{% endif %}{{ movimento.diferenca|floatformat:"-2g" }}</td>
+        <td class="direita num">{{ movimento.saldo_anterior|floatformat:"-2g" }} → <strong>{{ movimento.saldo_posterior|floatformat:"-2g" }}</strong></td>
+        <td class="mov__usuario">{{ movimento.usuario }}</td>
       </tr>
-      {% empty %}
-      <tr><td class="empty-state" colspan="8">Nenhuma movimentação encontrada.</td></tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
+{% else %}
+<div class="vazio">
+  <p class="vazio__texto">Nenhuma movimentação encontrada.</p>
+  <a class="botao botao--pequeno" href="{% url 'core:movimentacoes' %}">Limpar filtros</a>
+</div>
+{% endif %}
+
 {% if pagina.paginator.num_pages > 1 %}
-<nav aria-label="Paginação das movimentações"><ul class="pagination">
-  {% if pagina.has_previous %}<li class="page-item"><a class="page-link" href="?{% if parametros %}{{ parametros }}&amp;{% endif %}pagina={{ pagina.previous_page_number }}">Anterior</a></li>{% endif %}
-  <li class="page-item disabled"><span class="page-link">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span></li>
-  {% if pagina.has_next %}<li class="page-item"><a class="page-link" href="?{% if parametros %}{{ parametros }}&amp;{% endif %}pagina={{ pagina.next_page_number }}">Próxima</a></li>{% endif %}
-</ul></nav>
+<nav class="paginacao" aria-label="Paginação das movimentações">
+  {% if pagina.has_previous %}<a class="botao botao--pequeno" href="?{% if parametros %}{{ parametros }}&amp;{% endif %}pagina={{ pagina.previous_page_number }}"><i class="ph ph-arrow-left" aria-hidden="true"></i>Anterior</a>{% endif %}
+  <span class="paginacao__atual">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a class="botao botao--pequeno" href="?{% if parametros %}{{ parametros }}&amp;{% endif %}pagina={{ pagina.next_page_number }}">Próxima<i class="ph ph-arrow-right" aria-hidden="true"></i></a>{% endif %}
+</nav>
 {% endif %}
 {% endblock %}

@@ -1,0 +1,62 @@
+/* Telas da cozinha: Pizzas e fichas, formulário, Ficha técnica, Custo e Margens. Só tokens. */
+
+/* Cards de pizza (grade-cards e pizza-card vêm do sige.css) */
+.grade-cards { list-style: none; margin: 0; padding: 0; }
+.pizza-card__foto i { font-size: 44px; color: var(--ink2); opacity: .55; }
+.pizza-card__cabeca { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 4px; }
+.pizza-card__nome { margin: 0; font: 700 19px/1.2 var(--fonte-titulo); letter-spacing: -.02em; }
+.pizza-card__preco { font-size: 17px; white-space: nowrap; }
+.pizza-card__rodape { justify-content: space-between; flex-wrap: wrap; }
+.pizza-card__rodape--pendente { background: var(--tomatoSoft); justify-content: flex-start; }
+.pizza-card__custo { font-size: 13px; color: var(--ink2); }
+.pizza-card__custo b { color: var(--ink); }
+.pizza-card__nota { font-size: 12.5px; font-weight: 700; color: var(--tomatoInk); }
+.pizza-card__acoes { display: flex; gap: 6px; margin-top: auto; }
+.pizza-card__acoes .botao { padding: 0 12px; }
+.pizza-card__acoes .botao:first-child { flex: 1; }
+.pizza-card__acoes .botao--icone { width: 36px; min-height: 36px; padding: 0; margin-left: auto; }
+
+/* Ficha técnica: cada item numa linha (ingrediente, quantidade, remover) */
+.ficha { display: flex; flex-direction: column; gap: 12px; }
+.ficha .cartao__topo { margin-bottom: 0; }
+.ficha__cabecalho, .ficha__item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 180px) 44px; gap: 10px; align-items: start; }
+.ficha__cabecalho { padding: 0 12px; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
+.ficha__itens { display: flex; flex-direction: column; gap: 8px; }
+.ficha__item { padding: 8px; border-radius: 22px; background: var(--surface2); }
+.ficha__item .campo input:not([type="checkbox"]):not([type="hidden"]):not([type="radio"]), .ficha__item .campo select { min-height: 44px; width: 100%; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); padding: 0 16px; font: 400 14px var(--fonte-texto); }
+.ficha__erros { grid-column: 1 / -1; color: var(--tomatoInk); font-weight: 600; }
+.ficha__erros .errorlist { list-style: none; margin: 0; padding: 0 6px; }
+form label.ficha__remover { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: 0; border-radius: 50%; cursor: pointer;
+  background: var(--surface); color: var(--ink2); border: 1.5px solid var(--line); position: relative; }
+.ficha__remover:hover { color: var(--tomatoInk); border-color: var(--tomato); }
+.ficha__remover input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ficha__remover:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+.ficha__remover:has(input:checked) { background: var(--tomato); color: var(--onTomato); border-color: var(--tomato); }
+.ficha__item:has(.ficha__remover input:checked) { background: var(--tomatoSoft); }
+.ficha__item:has(.ficha__remover input:checked) :is(select, input:not([type="checkbox"])) { text-decoration: line-through; opacity: .6; }
+.ficha__adicionar { align-self: flex-start; }
+@media (max-width: 575.98px) {
+  .ficha__cabecalho { display: none; }
+  .ficha__item { grid-template-columns: minmax(0, 1fr) 44px; }
+  .ficha__item > .campo:first-of-type { grid-column: 1 / -1; }
+}
+
+/* Painel "Quanto sobra" e números de margem */
+.margem { display: flex; flex-direction: column; gap: 12px; }
+.margem__lista { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.margem__lista > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.margem__lista dt { margin: 0; font-weight: 600; color: var(--ink2); }
+.margem__lista dd { margin: 0; font-size: 18px; }
+.margem__barra { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.margem__barra .barra { width: 100%; }
+.painel-lateral > .botao { width: 100%; }
+
+/* Custo da pizza */
+.custo__total { font-size: 17px; }
+
+/* Margens (ranking) */
+.ranking__margem { display: inline-flex; align-items: center; gap: 10px; min-width: 180px; }
+.ranking__margem .barra { flex: 1; min-width: 90px; }
+.legenda-margem { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.faixa__texto a:not(.botao) { font-weight: 700; color: var(--ink); }

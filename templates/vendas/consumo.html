@@ -1,65 +1,70 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Consumo por ingrediente | Pizzaria Murilo's{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/telas/vendas.css' %}">{% endblock %}
+{% block trilha %}Cozinha › <b>Consumo</b>{% endblock %}
 {% block content %}
-<h1 class="h2 mb-3">Consumo por ingrediente</h1>
+{% include "includes/ui.html#cabecalho" with subtitulo="Consumo por ingrediente" titulo="Para onde vão os ingredientes" %}
 
-<form method="get" class="card p-3 mb-4">
-  <div class="row g-3 align-items-end">
-    <div class="col-sm-4 col-lg-3">
-      <label for="{{ form.data_inicio.id_for_label }}" class="form-label">{{ form.data_inicio.label }}</label>
-      {{ form.data_inicio }}{{ form.data_inicio.errors }}
-    </div>
-    <div class="col-sm-4 col-lg-3">
-      <label for="{{ form.data_fim.id_for_label }}" class="form-label">{{ form.data_fim.label }}</label>
-      {{ form.data_fim }}{{ form.data_fim.errors }}
-    </div>
-    <div class="col-sm-auto d-flex gap-2">
-      <button class="btn btn-brand" type="submit">Aplicar filtro</button>
-      <a class="btn btn-outline-secondary" href="{% url 'vendas:consumo' %}">Limpar</a>
-    </div>
+<form method="get" class="cartao filtros">
+  <div class="campo">
+    <label for="{{ form.data_inicio.id_for_label }}">{{ form.data_inicio.label }}</label>
+    {{ form.data_inicio }}{{ form.data_inicio.errors }}
+  </div>
+  <div class="campo">
+    <label for="{{ form.data_fim.id_for_label }}">{{ form.data_fim.label }}</label>
+    {{ form.data_fim }}{{ form.data_fim.errors }}
+  </div>
+  <div class="filtros__acoes">
+    <button class="botao botao--escuro" type="submit">Aplicar filtro</button>
+    <a class="botao" href="{% url 'vendas:consumo' %}">Limpar</a>
   </div>
 </form>
 
 {% if consumo %}
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-  <h2 class="h4 mb-0">De {{ consumo.inicio|date:"d/m/Y" }} a {{ consumo.fim|date:"d/m/Y" }}</h2>
-  <span class="text-muted">{{ consumo.periodos_considerados }} período{{ consumo.periodos_considerados|pluralize }} considerado{{ consumo.periodos_considerados|pluralize }}</span>
+<div class="consumo__periodo">
+  <h2 class="secao__titulo">De {{ consumo.inicio|date:"d/m/Y" }} a {{ consumo.fim|date:"d/m/Y" }}</h2>
+  <p class="nota">{{ consumo.periodos_considerados }} período{{ consumo.periodos_considerados|pluralize }} considerado{{ consumo.periodos_considerados|pluralize }}</p>
 </div>
 
 {% if consumo.valores_proporcionais %}
-<div class="alert alert-info">Consumo e pedidos foram proporcionados aos dias do intervalo selecionado.</div>
+{% include "includes/ui.html#faixa" with tipo="info" titulo="Cálculo proporcional." texto="Consumo e pedidos foram proporcionados aos dias do intervalo selecionado." %}
 {% endif %}
 {% if consumo.pedidos == 0 %}
-<div class="alert alert-warning">O período possui zero pedidos. A média por pedido foi considerada como zero.</div>
+{% include "includes/ui.html#faixa" with tipo="ouro" icone="ph-warning-circle" texto="O período possui zero pedidos. A média por pedido foi considerada como zero." %}
 {% endif %}
 
-<div class="row g-3 mb-4">
-  <div class="col-sm-6 col-lg-4">
-    <div class="card metric h-100"><div class="card-body"><div>Pedidos considerados</div><strong>{{ consumo.pedidos|floatformat:"-2" }}</strong></div></div>
-  </div>
-  <div class="col-sm-6 col-lg-4">
-    <div class="card metric h-100"><div class="card-body"><div>Ingredientes consumidos</div><strong>{{ consumo.itens|length }}</strong></div></div>
-  </div>
+<div class="kpis">
+  {% include "includes/ui.html#kpi" with rotulo="Pedidos considerados" icone="ph-receipt" valor=consumo.pedidos|floatformat:"-2g" %}
+  {% include "includes/ui.html#kpi" with rotulo="Ingredientes consumidos" icone="ph-package" valor=consumo.itens|length %}
 </div>
 
-<div class="table-responsive">
-  <table class="table table-striped align-middle">
+{% if consumo.itens %}
+<div class="cartao cartao--tabela">
+  <table class="tabela tabela--compacta">
     <thead>
-      <tr><th>Ingrediente</th><th>Unidade</th><th>Consumo total</th><th>Média por pedido</th></tr>
+      <tr>
+        <th scope="col">Ingrediente</th>
+        <th scope="col" class="direita">Consumo total</th>
+        <th scope="col" class="direita">Média por pedido</th>
+      </tr>
     </thead>
     <tbody>
       {% for item in consumo.itens %}
       <tr>
-        <td>{{ item.ingrediente.nome }}</td>
-        <td>{{ item.ingrediente.unidade }}</td>
-        <td>{{ item.total|floatformat:"-2" }} {{ item.ingrediente.unidade }}</td>
-        <td>{{ item.media_pedido|floatformat:"-2" }} {{ item.ingrediente.unidade }}</td>
+        <td><strong>{{ item.ingrediente.nome }}</strong><span class="tabela__sub">{{ item.ingrediente.get_unidade_display }}</span></td>
+        <td class="direita num">{{ item.total|floatformat:"-2g" }} {{ item.ingrediente.unidade }}</td>
+        <td class="direita num">{{ item.media_pedido|floatformat:"-2g" }} {{ item.ingrediente.unidade }}</td>
       </tr>
-      {% empty %}
-      <tr><td class="empty-state" colspan="4">Nenhum consumo encontrado para o período selecionado.</td></tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
+{% else %}
+<div class="vazio">
+  <p class="vazio__texto">Nenhum consumo encontrado para o período selecionado.</p>
+  <a class="botao botao--pequeno" href="{% url 'vendas:listar' %}">Ver vendas registradas</a>
+</div>
+{% endif %}
 {% endif %}
 {% endblock %}

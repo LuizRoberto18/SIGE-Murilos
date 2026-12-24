@@ -1,39 +1,57 @@
 {% extends 'base.html' %}
+{% load static sige_ui %}
 {% block title %}Custo da pizza | Pizzaria Murilo's{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/telas/cozinha.css' %}">{% endblock %}
+{% block trilha %}Cozinha › Pizzas e fichas · <b>Custo da pizza</b>{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <div>
-    <h1 class="h2 mb-1">Custo atual: {{ pizza.nome }}</h1>
-    <p class="text-muted mb-0">Calculado com a ficha técnica e os custos atuais dos ingredientes.</p>
-  </div>
-  <a class="btn btn-outline-secondary" href="{% url 'pizzas:ficha' pizza.pk %}">Editar ficha técnica</a>
-</div>
+<a class="voltar" href="{% url 'pizzas:listar' %}"><i class="ph ph-arrow-left" aria-hidden="true"></i>Pizzas e fichas</a>
+{% url 'pizzas:ficha' pizza.pk as url_ficha %}
+{% include "includes/ui.html#cabecalho" with subtitulo="Custo da pizza" titulo=pizza.nome sec_url=url_ficha sec_rotulo="Editar ficha técnica" sec_icone="ph-list-checks" %}
 
-<div class="card border-0 shadow-sm mb-4">
-  <div class="card-body">
-    <span class="text-muted d-block">Custo total dos ingredientes</span>
-    <strong class="fs-3">R$ {{ pizza.custo_atual|floatformat:2 }}</strong>
+{% with r=pizza.calcular_rentabilidade %}
+<div class="kpis">
+  {% include "includes/ui.html#kpi" with rotulo="Custo total dos ingredientes" icone="ph-coins" destaque=True valor=pizza.custo_atual|reais nota="Custo atual, pela ficha técnica" %}
+  {% include "includes/ui.html#kpi" with rotulo="Preço de venda" icone="ph-tag" valor=pizza.preco_venda|reais %}
+  {% include "includes/ui.html#kpi" with rotulo="Lucro unitário" icone="ph-piggy-bank" valor=r.lucro|reais numero=r.lucro nota="Preço menos ingredientes" %}
+  <div class="cartao">
+    <div class="kpi__rotulo"><i class="ph-fill ph-percent kpi__icone" aria-hidden="true"></i>Margem</div>
+    <span class="kpi__valor{% if r.margem < 0 %} kpi__valor--negativo{% endif %}">{{ r.margem|floatformat:1 }}%</span>
+    {% include "includes/ui.html#selo_margem" with margem=r.margem %}
   </div>
 </div>
+{% endwith %}
 
-<div class="table-responsive">
-  <table class="table table-striped align-middle">
+{% if itens %}
+<div class="cartao cartao--tabela">
+  <table class="tabela">
     <thead>
-      <tr><th>Ingrediente</th><th>Quantidade</th><th>Custo unitário atual</th><th>Custo na pizza</th></tr>
+      <tr>
+        <th scope="col">Ingrediente</th>
+        <th scope="col" class="direita">Quantidade na ficha</th>
+        <th scope="col" class="direita">Custo vigente</th>
+        <th scope="col" class="direita">Custo na pizza</th>
+      </tr>
     </thead>
     <tbody>
       {% for item in itens %}
       <tr>
-        <td>{{ item.ingrediente.nome }}</td>
-        <td>{{ item.quantidade|floatformat:"-2" }} {{ item.ingrediente.unidade }}</td>
-        <td>R$ {{ item.ingrediente.custo_unitario|floatformat:2 }}</td>
-        <td>R$ {{ item.custo_atual|floatformat:2 }}</td>
+        <td><strong>{{ item.ingrediente.nome }}</strong></td>
+        <td class="direita num">{{ item.quantidade|floatformat:"-2g" }} {{ item.ingrediente.unidade }}</td>
+        <td class="direita num">{{ item.ingrediente.custo_unitario|preco_unidade:item.ingrediente.unidade }}</td>
+        <td class="direita num">{{ item.custo_atual|reais }}</td>
       </tr>
-      {% empty %}
-      <tr><td class="empty-state" colspan="4">A pizza ainda não possui ingredientes na ficha técnica.</td></tr>
       {% endfor %}
     </tbody>
+    <tfoot>
+      <tr><td colspan="3">Total</td><td class="direita num custo__total">{{ pizza.custo_atual|reais }}</td></tr>
+    </tfoot>
   </table>
 </div>
-<a class="btn btn-link px-0" href="{% url 'pizzas:listar' %}">Voltar para pizzas</a>
+{% else %}
+<div class="vazio">
+  <p class="vazio__texto">A pizza ainda não possui ingredientes na ficha técnica.</p>
+  <a class="botao botao--pequeno botao--primario" href="{{ url_ficha }}">Montar a ficha técnica</a>
+</div>
+{% endif %}
+<p class="nota">Calculado agora com o custo atual dos ingredientes. Vendas já registradas mantêm o custo da época.</p>
 {% endblock %}

@@ -1,9 +1,64 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}{{ titulo }} | Pizzaria Murilo's{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/telas/estoque.css' %}">{% endblock %}
+{% block trilha %}Estoque › Ingredientes · <b>{{ titulo }}</b>{% endblock %}
 {% block content %}
-<h1 class="h2 mb-3">{{ titulo }}</h1>
-<form method="post" class="form-card card p-4">
-  {% csrf_token %}{{ form.as_p }}
-  <div class="d-flex gap-2"><button class="btn btn-brand">Salvar</button><a class="btn btn-outline-secondary" href="{% url 'ingredientes:listar' %}">Cancelar</a></div>
+<a class="voltar" href="{% url 'ingredientes:listar' %}"><i class="ph ph-arrow-left" aria-hidden="true"></i>Ingredientes</a>
+
+<form method="post" class="cartao formulario formulario--estreito">
+  {% csrf_token %}
+  <div>
+    <h1 class="titulo titulo--card">{{ titulo }}</h1>
+    {% if form.instance.pk %}<p class="nota">Alterações valem para as próximas vendas; as já registradas mantêm o custo da época.</p>{% endif %}
+  </div>
+
+  {% if form.errors %}
+  <div class="faixa faixa--alerta" role="alert">
+    <i class="ph-fill ph-warning-circle faixa__icone" aria-hidden="true"></i>
+    <p class="faixa__texto">{% if form.non_field_errors %}{{ form.non_field_errors|join:" " }}{% else %}Confira os campos marcados abaixo.{% endif %}</p>
+  </div>
+  {% endif %}
+
+  <div class="campo">
+    <label for="{{ form.nome.id_for_label }}">Nome</label>
+    {{ form.nome }}{{ form.nome.errors }}
+  </div>
+
+  <div class="formulario__linha">
+    <div class="campo">
+      <label for="{{ form.unidade.id_for_label }}">Unidade</label>
+      {{ form.unidade }}{{ form.unidade.errors }}
+    </div>
+    <div class="campo">
+      <label for="{{ form.estoque_minimo.id_for_label }}">Estoque mínimo</label>
+      {{ form.estoque_minimo }}{{ form.estoque_minimo.errors }}
+    </div>
+  </div>
+
+  <div class="formulario__linha">
+    <div class="campo">
+      <label for="{{ form.quantidade_estoque.id_for_label }}">Quantidade em estoque</label>
+      {{ form.quantidade_estoque }}{{ form.quantidade_estoque.errors }}
+    </div>
+    <div class="campo campo--prefixo">
+      <label for="{{ form.custo_unitario.id_for_label }}">Custo unitário</label>
+      <span class="campo__prefixo" aria-hidden="true">R$</span>
+      {{ form.custo_unitario }}
+    </div>
+  </div>
+  <p class="nota formulario__ajuda">Quantidade, mínimo e custo na unidade base: por grama (g), mililitro (ml) ou unidade (un). Ex.: mussarela a R$ 42,00/kg = 0,042.</p>
+  {{ form.custo_unitario.errors }}
+
+  <label class="interruptor" for="{{ form.ativo.id_for_label }}">
+    {{ form.ativo }}
+    <span class="interruptor__texto">Ativo<small>Aparece nas listas e na baixa automática</small></span>
+  </label>
+  {{ form.ativo.errors }}
+
+  <div class="formulario__acoes">
+    <a class="botao" href="{% url 'ingredientes:listar' %}">Cancelar</a>
+    <button class="botao botao--primario" type="submit">Salvar</button>
+  </div>
 </form>
 {% endblock %}

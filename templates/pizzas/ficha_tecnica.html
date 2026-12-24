@@ -1,25 +1,86 @@
 {% extends 'base.html' %}
+{% load static sige_ui %}
 {% block title %}Ficha técnica | Pizzaria Murilo's{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/telas/cozinha.css' %}">{% endblock %}
+{% block trilha %}Cozinha › Pizzas e fichas · <b>Ficha técnica</b>{% endblock %}
 {% block content %}
-<h1 class="h2">Ficha técnica: {{ pizza.nome }}</h1>
-<p>Informe a quantidade na unidade base do ingrediente (g, ml ou un).</p>
-{% if pizza.ficha_pendente %}<p><span class="badge text-bg-warning">Pendente</span> Esta pizza ainda não possui ingredientes.</p>{% endif %}
-<form method="post" class="card p-4">
-  {% csrf_token %}{{ formset.management_form }}
-  {% if formset.non_form_errors %}<div class="alert alert-danger">{{ formset.non_form_errors }}</div>{% endif %}
-  <div id="itens">
-    {% for form in formset %}
-    <div class="row g-3 align-items-end line-item item-ficha">
-      {{ form.id }}
-      <div class="col-md-6"><label for="{{ form.ingrediente.id_for_label }}">Ingrediente</label>{{ form.ingrediente }}{{ form.ingrediente.errors }}</div>
-      <div class="col-md-4"><label for="{{ form.quantidade.id_for_label }}">Quantidade</label>{{ form.quantidade }}{{ form.quantidade.errors }}</div>
-      <div class="col-md-2">{% if form.DELETE %}<label for="{{ form.DELETE.id_for_label }}">Remover</label>{{ form.DELETE }}{% endif %}</div>
-      {% if form.non_field_errors %}<div class="col-12 text-danger">{{ form.non_field_errors }}</div>{% endif %}
-    </div>
-    {% endfor %}
+<a class="voltar" href="{% url 'pizzas:listar' %}"><i class="ph ph-arrow-left" aria-hidden="true"></i>Pizzas e fichas</a>
+<div class="cabecalho">
+  <div>
+    <p class="subtitulo">Ficha técnica</p>
+    <h1 class="titulo">{{ pizza.nome }}</h1>
   </div>
-  <template id="item-vazio"><div class="row g-3 align-items-end line-item item-ficha">{{ formset.empty_form.id }}<div class="col-md-6"><label>Ingrediente</label>{{ formset.empty_form.ingrediente }}</div><div class="col-md-4"><label>Quantidade</label>{{ formset.empty_form.quantidade }}</div><div class="col-md-2"><label>Remover</label>{{ formset.empty_form.DELETE }}</div></div></template>
-  <div class="d-flex gap-2"><button type="button" class="btn btn-outline-secondary" id="adicionar-item">Adicionar ingrediente</button><button class="btn btn-brand">Salvar ficha</button><a class="btn btn-link" href="{% url 'pizzas:listar' %}">Voltar</a></div>
+  <div class="cabecalho__acoes"><a class="botao" href="{% url 'pizzas:custo' pizza.pk %}"><i class="ph ph-receipt" aria-hidden="true"></i>Custo da pizza</a></div>
+</div>
+
+{% if pizza.ficha_pendente %}
+<div class="faixa faixa--ouro" role="note">
+  <i class="ph-fill ph-warning-circle faixa__icone" aria-hidden="true"></i>
+  <p class="faixa__texto"><span class="selo selo--ouro">Pendente</span> Esta pizza ainda não possui ingredientes e não baixa estoque.</p>
+</div>
+{% endif %}
+
+<form method="post" class="duas-colunas">
+  {% csrf_token %}{{ formset.management_form }}
+  <section class="cartao ficha" aria-labelledby="titulo-ficha">
+    <header class="cartao__topo">
+      <div>
+        <h2 class="secao__titulo" id="titulo-ficha">Do que é feita</h2>
+        <p class="nota">Informe a quantidade na unidade base do ingrediente (g, ml ou un).</p>
+      </div>
+    </header>
+    {% if formset.non_form_errors %}
+    <div class="faixa faixa--alerta ficha__erro" role="alert">
+      <i class="ph-fill ph-warning-circle faixa__icone" aria-hidden="true"></i>
+      <p class="faixa__texto">{{ formset.non_form_errors|join:" " }}</p>
+    </div>
+    {% endif %}
+
+    <div class="ficha__cabecalho" aria-hidden="true"><span>Ingrediente</span><span>Quantidade</span><span></span></div>
+    <div id="itens" class="ficha__itens">
+      {% for form in formset %}
+      <div class="ficha__item">
+        {{ form.id }}
+        <div class="campo">
+          <label class="visually-hidden" for="{{ form.ingrediente.id_for_label }}">Ingrediente</label>
+          {{ form.ingrediente }}{{ form.ingrediente.errors }}
+        </div>
+        <div class="campo">
+          <label class="visually-hidden" for="{{ form.quantidade.id_for_label }}">Quantidade</label>
+          {{ form.quantidade }}{{ form.quantidade.errors }}
+        </div>
+        {% if form.DELETE %}
+        <label class="ficha__remover" for="{{ form.DELETE.id_for_label }}" title="Remover da ficha">
+          {{ form.DELETE }}<i class="ph ph-trash" aria-hidden="true"></i><span class="visually-hidden">Remover</span>
+        </label>
+        {% endif %}
+        {% if form.non_field_errors %}<div class="ficha__erros">{{ form.non_field_errors }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <template id="item-vazio"><div class="ficha__item">{{ formset.empty_form.id }}<div class="campo"><label class="visually-hidden" for="{{ formset.empty_form.ingrediente.id_for_label }}">Ingrediente</label>{{ formset.empty_form.ingrediente }}</div><div class="campo"><label class="visually-hidden" for="{{ formset.empty_form.quantidade.id_for_label }}">Quantidade</label>{{ formset.empty_form.quantidade }}</div><label class="ficha__remover" for="{{ formset.empty_form.DELETE.id_for_label }}" title="Remover da ficha">{{ formset.empty_form.DELETE }}<i class="ph ph-trash" aria-hidden="true"></i><span class="visually-hidden">Remover</span></label></div></template>
+    <button type="button" class="botao botao--pequeno ficha__adicionar" id="adicionar-item"><i class="ph ph-plus" aria-hidden="true"></i>Adicionar ingrediente</button>
+  </section>
+
+  <aside class="painel-lateral">
+    {% with r=pizza.calcular_rentabilidade %}
+    <div class="cartao{% if not pizza.ficha_pendente %} cartao--ouro{% endif %} margem">
+      <h2 class="secao__titulo">Quanto sobra</h2>
+      <dl class="margem__lista">
+        <div><dt>Preço de venda</dt><dd class="num">{{ pizza.preco_venda|reais }}</dd></div>
+        <div><dt>Custo atual</dt><dd class="num">{{ r.custo|reais }}</dd></div>
+        <div><dt>Sobra por pizza</dt><dd class="num{% if r.lucro < 0 %} texto-negativo{% endif %}">{{ r.lucro|reais }}</dd></div>
+      </dl>
+      <div class="margem__barra">
+        <span class="barra {% if r.margem >= 60 %}barra--ok{% elif r.margem >= 45 %}barra--ouro{% else %}barra--alerta{% endif %}" aria-hidden="true"><span style="width: {% if r.margem > 0 %}{{ r.margem|stringformat:'f' }}{% else %}0{% endif %}%"></span></span>
+        {% include "includes/ui.html#selo_margem" with margem=r.margem %}
+      </div>
+      <p class="nota">Pela ficha salva e o custo atual dos ingredientes. Meta: 60% de margem.</p>
+    </div>
+    {% endwith %}
+    <button class="botao botao--primario" type="submit">Salvar ficha</button>
+    <a class="botao" href="{% url 'pizzas:listar' %}">Voltar</a>
+  </aside>
 </form>
 {% endblock %}
 {% block scripts %}<script>

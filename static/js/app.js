@@ -143,7 +143,6 @@
       window.history.replaceState(null, '', `#${name}`);
     };
 
-    dashboardTabs.classList.add('dashboard-tabs-ready');
     const initialTab = availableTabs.includes(window.location.hash.slice(1)) ? window.location.hash.slice(1) : 'vendas';
     showDashboardPanel(initialTab);
     tabs.forEach((tab, index) => {
@@ -157,11 +156,6 @@
       });
     });
   }
-
-  document.querySelectorAll('form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), form select, form textarea').forEach((control) => {
-    if (control.tagName === 'SELECT') control.classList.add('form-select');
-    else control.classList.add('form-control');
-  });
 
   document.querySelectorAll('input[type="number"]').forEach((input) => {
     input.inputMode = input.step === '1' ? 'numeric' : 'decimal';

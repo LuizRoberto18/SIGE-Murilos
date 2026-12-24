@@ -71,16 +71,3 @@
   .cabecalho__acoes { width: 100%; }
   .cabecalho__acoes .botao { flex: 1; }
 }
-
-/* Transição: o style.css antigo tem regras globais "form label", "form input[type=checkbox]" e
-   "form input:focus" mais específicas que os componentes. Estas desfazem o efeito delas nos
-   componentes novos; saem junto com o style.css na UI-7. */
-form label.interruptor { display: flex; margin: 0; font-size: inherit; font-weight: inherit; color: var(--ink); }
-form .interruptor input[type="checkbox"] { width: 42px; height: 24px; margin: 0; }
-form label.chip { display: inline-flex; margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
-form .segmentado > label { display: inline-flex; margin: 0; font-size: 13px; font-weight: 700; color: var(--ink2); }
-form label.botao { display: inline-flex; margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
-form label.botao--escuro { color: var(--bg); }
-form .campo > label, form .rotulo { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--ink2); }
-form .rotulo { font-size: 12px; }
-.formulario input:focus, .formulario select:focus, .filtros input:focus, .filtros select:focus { box-shadow: none; background-color: transparent; }

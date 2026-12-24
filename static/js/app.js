@@ -62,6 +62,12 @@
     setTimeout(tentarFechar, 6000);
   });
 
+  // Filtros com chips de rádio: escolher um chip já envia o formulário GET
+  document.addEventListener('change', (event) => {
+    const opcao = event.target.closest?.('[data-filtro-auto] input[type="radio"]');
+    if (opcao) opcao.form.requestSubmit();
+  });
+
   const dashboardTabs = document.querySelector('[data-dashboard-tabs]');
   if (dashboardTabs) {
     const tabs = [...dashboardTabs.querySelectorAll('[data-dashboard-tab]')];

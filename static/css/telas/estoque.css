@@ -1,0 +1,18 @@
+/* Telas de estoque: Movimentações, Ingredientes, Entradas por planilha e O que comprar. Só tokens. */
+
+/* Filtros com chips de rádio (a escolha continua sendo um <input type="radio"> enviado por GET) */
+.filtros-bloco { display: flex; flex-direction: column; gap: 16px; }
+.filtros-bloco__origem { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.filtros-bloco__origem legend { float: none; width: auto; margin: 0 0 8px; padding: 0; }
+.chip--radio { position: relative; }
+.chip--radio input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.chip--radio:has(input:checked) { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chip--radio:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* Movimentações: tipo com ícone e cor (sempre com texto) */
+.tipo-mov { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; white-space: nowrap; }
+.tipo-mov i { font-size: 18px; color: var(--ink2); }
+.tipo-mov--entrada i { color: var(--basil); }
+.tipo-mov--contagem i { color: var(--gold); }
+.mov__usuario { font-size: 12.5px; color: var(--ink2); }
+.tabela td { white-space: nowrap; }

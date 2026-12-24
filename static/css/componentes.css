@@ -52,6 +52,7 @@
 .filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 14px; }
 .filtros .campo { flex: 1 1 170px; max-width: 260px; }
 .filtros__acoes { display: flex; gap: 8px; }
+@media (max-width: 575.98px) { .filtros .campo { flex-basis: 100%; max-width: none; } }
 .filtros input, .filtros select { min-height: 44px; width: 100%; border-radius: 999px; border: 1.5px solid var(--line);
   background: transparent; color: var(--ink); padding: 0 18px; font: 400 14px var(--fonte-texto); }
 .filtros input:focus, .filtros select:focus { outline: none; border-color: var(--ink); }

@@ -1,240 +1,213 @@
 {% extends 'base.html' %}
-{% block title %}Dashboard | Pizzaria Murilo's{% endblock %}
+{% load static sige_ui %}
+{% block title %}Painel | Pizzaria Murilo's{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/telas/painel.css' %}">{% endblock %}
 {% block trilha %}Hoje › <b>Painel</b>{% endblock %}
 {% block content %}
-<div class="page-header dashboard-header">
-  <div>
-    <p class="page-eyebrow">Inteligência do negócio</p>
-    <h1 class="h2">Dashboard</h1>
-    <p class="text-muted mb-0">Vendas, rentabilidade e estoque em uma visão objetiva.</p>
-  </div>
+{% include "includes/ui.html#cabecalho" with subtitulo="Visão geral" titulo="Painel" %}
+
+<div class="segmentado painel__abas" role="tablist" aria-label="Áreas do painel" data-dashboard-tabs>
+  <button type="button" role="tab" id="aba-vendas" aria-controls="painel-vendas" aria-selected="true" data-dashboard-tab="vendas"><i class="ph ph-chart-line-up" aria-hidden="true"></i> Vendas</button>
+  <button type="button" role="tab" id="aba-estoque" aria-controls="painel-estoque" aria-selected="false" data-dashboard-tab="estoque" tabindex="-1"><i class="ph ph-package" aria-hidden="true"></i> Estoque{% if total_baixos %} <span class="painel__contador">{{ total_baixos }}</span>{% endif %}</button>
 </div>
 
-<div class="dashboard-tabs" role="tablist" aria-label="Áreas do dashboard" data-dashboard-tabs>
-  <button class="dashboard-tab" type="button" role="tab" id="aba-vendas" aria-controls="painel-vendas" aria-selected="true" data-dashboard-tab="vendas">Desempenho</button>
-  <button class="dashboard-tab" type="button" role="tab" id="aba-estoque" aria-controls="painel-estoque" aria-selected="false" data-dashboard-tab="estoque" tabindex="-1">Estoque</button>
-</div>
-
-<section id="painel-vendas" role="tabpanel" aria-labelledby="aba-vendas" data-dashboard-panel="vendas">
-  <form method="get" class="card dashboard-filter">
-    <div class="dashboard-filter-copy">
-      <strong>Período analisado</strong>
-      <span>Os valores usam os preços e custos históricos das vendas.</span>
+<section id="painel-vendas" class="painel__aba" role="tabpanel" aria-labelledby="aba-vendas" data-dashboard-panel="vendas">
+  <form method="get" class="cartao filtros">
+    <div class="campo">
+      <label for="{{ filtro.data_inicio.id_for_label }}">{{ filtro.data_inicio.label }}</label>
+      {{ filtro.data_inicio }}{{ filtro.data_inicio.errors }}
     </div>
-    <div class="dashboard-filter-fields">
-      <div>
-        <label for="{{ filtro.data_inicio.id_for_label }}">{{ filtro.data_inicio.label }}</label>
-        {{ filtro.data_inicio }}{{ filtro.data_inicio.errors }}
-      </div>
-      <div>
-        <label for="{{ filtro.data_fim.id_for_label }}">{{ filtro.data_fim.label }}</label>
-        {{ filtro.data_fim }}{{ filtro.data_fim.errors }}
-      </div>
-      <button class="btn btn-brand" type="submit">Aplicar período</button>
+    <div class="campo">
+      <label for="{{ filtro.data_fim.id_for_label }}">{{ filtro.data_fim.label }}</label>
+      {{ filtro.data_fim }}{{ filtro.data_fim.errors }}
     </div>
+    <div class="filtros__acoes"><button class="botao botao--escuro" type="submit">Atualizar</button></div>
+    <p class="nota painel__filtro-nota">Os valores usam os preços e custos da época de cada venda.</p>
   </form>
 
   {% if indicadores %}
-  <div class="dashboard-period">
-    <div>
-      {% if indicadores.inicio == indicadores.fim %}
-      <strong>{{ indicadores.inicio|date:"d \d\e F \d\e Y" }}</strong>
-      {% else %}
-      <strong>{{ indicadores.inicio|date:"d/m/Y" }} a {{ indicadores.fim|date:"d/m/Y" }}</strong>
-      {% endif %}
-      <span>{{ indicadores.periodos_considerados }} registro{{ indicadores.periodos_considerados|pluralize }} considerado{{ indicadores.periodos_considerados|pluralize }}</span>
-    </div>
+  <div class="painel__periodo">
+    <h2 class="secao__titulo">
+      {% if indicadores.inicio == indicadores.fim %}Vendas de {{ indicadores.inicio|date:"d \d\e F \d\e Y" }}
+      {% else %}Vendas de {{ indicadores.inicio|date:"d/m" }} a {{ indicadores.fim|date:"d/m/Y" }}{% endif %}
+    </h2>
+    <p class="nota">{{ indicadores.periodos_considerados }} registro{{ indicadores.periodos_considerados|pluralize }} de venda considerado{{ indicadores.periodos_considerados|pluralize }}</p>
+  </div>
+  {% if indicadores.medias_diarias %}
+  {% include "includes/ui.html#faixa" with tipo="info" titulo="Estimativa diária." texto="Valores distribuídos proporcionalmente a partir de registros semanais ou mensais." %}
+  {% elif indicadores.valores_proporcionais %}
+  {% include "includes/ui.html#faixa" with tipo="info" titulo="Cálculo proporcional." texto="Somente os dias selecionados foram considerados." %}
+  {% endif %}
+
+  {% if not indicadores.periodos_considerados %}
+  <div class="vazio">
+    <p class="vazio__texto">Nenhuma venda registrada de {{ indicadores.inicio|date:"d/m" }} a {{ indicadores.fim|date:"d/m" }}.</p>
+    <a class="botao botao--pequeno" href="{% url 'vendas:novo' %}"><i class="ph ph-plus-circle" aria-hidden="true"></i>Registrar venda</a>
+  </div>
+  {% else %}
+  <div class="kpis">
     {% if indicadores.medias_diarias %}
-    <p class="calculation-context" role="note"><span><strong>Estimativa diária.</strong> Valores distribuídos proporcionalmente a partir de registros semanais ou mensais.</span></p>
-    {% elif indicadores.valores_proporcionais %}
-    <p class="calculation-context" role="note"><span><strong>Cálculo proporcional.</strong> Somente os dias selecionados foram considerados.</span></p>
-    {% endif %}
-  </div>
-
-  <div class="bi-metrics">
-    <article class="card metric metric-revenue">
-      <div class="card-body">
-        <div>Faturamento</div>
-        <strong>R$ {{ indicadores.faturamento|floatformat:2 }}</strong>
-        <span class="metric-foot">R$ {{ indicadores.custo|floatformat:2 }} em custos</span>
-      </div>
-    </article>
-    <article class="card metric metric-profit">
-      <div class="card-body">
-        <div>Lucro estimado</div>
-        <strong class="{% if indicadores.lucro < 0 %}text-danger{% endif %}">R$ {{ indicadores.lucro|floatformat:2 }}</strong>
-        <span class="metric-foot">Receita menos ingredientes</span>
-      </div>
-    </article>
-    <article class="card metric metric-margin">
-      <div class="card-body">
-        <div>Margem bruta</div>
-        <strong class="{% if indicadores.margem < 0 %}text-danger{% endif %}">{{ indicadores.margem|floatformat:2 }}%</strong>
-        <span class="metric-foot">Rentabilidade do período</span>
-      </div>
-    </article>
-    <article class="card metric metric-orders">
-      <div class="card-body">
-        <div>{% if indicadores.medias_diarias %}Pedidos estimados{% else %}Pedidos{% endif %}</div>
-        <strong>{{ indicadores.pedidos|floatformat:"-2" }}</strong>
-        <span class="metric-foot">Ticket médio R$ {{ indicadores.ticket_medio|floatformat:2 }}</span>
-      </div>
-    </article>
-  </div>
-
-  <div class="row g-4 mb-4">
-    <div class="col-xl-8">
-      <article class="card bi-panel h-100">
-        <header class="bi-panel-header">
-          <div><p class="page-eyebrow">Evolução</p><h2 class="h5 mb-0">Faturamento x custo</h2></div>
-          <div class="chart-legend" aria-label="Legenda"><span><i class="legend-revenue"></i>Faturamento</span><span><i class="legend-cost"></i>Custo</span></div>
-        </header>
-        {% if indicadores.faturamento or indicadores.custo %}
-        <div class="financial-chart" aria-label="Comparação entre faturamento e custo ao longo do período">
-          {% for ponto in indicadores.serie_temporal %}
-          <div class="chart-column" title="{{ ponto.rotulo }} — Faturamento: R$ {{ ponto.faturamento|floatformat:2 }}; Custo: R$ {{ ponto.custo|floatformat:2 }}">
-            <div class="chart-value">{% if ponto.faturamento %}{{ ponto.faturamento|floatformat:0 }}{% endif %}</div>
-            <div class="chart-bars">
-              <span class="chart-bar chart-bar-revenue" style="height: {{ ponto.faturamento_altura }}%"></span>
-              <span class="chart-bar chart-bar-cost" style="height: {{ ponto.custo_altura }}%"></span>
-            </div>
-            <span class="chart-label">{{ ponto.rotulo }}</span>
-          </div>
-          {% endfor %}
-        </div>
-        {% else %}
-        <div class="bi-empty"><strong>Ainda não há dados financeiros neste período.</strong><span>Registre as vendas para acompanhar a evolução.</span></div>
-        {% endif %}
-      </article>
-    </div>
-    <div class="col-xl-4">
-      <article class="card bi-panel h-100">
-        <header class="bi-panel-header">
-          <div><p class="page-eyebrow">Mix de vendas</p><h2 class="h5 mb-0">Participação por pizza</h2></div>
-        </header>
-        {% if indicadores.mais_vendidos %}
-        <div class="product-mix">
-          {% for item in indicadores.mais_vendidos %}
-          <div class="mix-item">
-            <div class="mix-heading"><strong>{{ item.pizza.nome }}</strong><span>{{ item.participacao|floatformat:1 }}%</span></div>
-            <div class="mix-track"><span style="width: {{ item.participacao|stringformat:'f' }}%"></span></div>
-            <div class="mix-meta"><span>{{ item.quantidade|floatformat:"-2" }} vendida{{ item.quantidade|pluralize }}</span><span>{{ item.margem|floatformat:1 }}% margem</span></div>
-          </div>
-          {% endfor %}
-        </div>
-        {% else %}
-        <div class="bi-empty"><strong>Sem pizzas vendidas no período.</strong><span>O mix aparecerá após o primeiro lançamento.</span></div>
-        {% endif %}
-      </article>
-    </div>
-  </div>
-
-  <article class="card abc-panel mb-4">
-    <header class="bi-panel-header">
-      <div>
-        <p class="page-eyebrow">Análise de Pareto</p>
-        <h2 class="h5 mb-0">Curva ABC por faturamento</h2>
-      </div>
-      <span class="abc-rule">A: até 80% · B: até 95% · C: restante</span>
-    </header>
-    {% if indicadores.curva_abc.itens %}
-    <div class="abc-content">
-      <div class="abc-summary">
-        {% for faixa in indicadores.curva_abc.faixas %}
-        <div class="abc-summary-item abc-class-{{ faixa.classe|lower }}">
-          <span class="abc-badge">{{ faixa.classe }}</span>
-          <span><strong>{{ faixa.quantidade }} pizza{{ faixa.quantidade|pluralize }}</strong><small>{{ faixa.participacao|floatformat:1 }}% do faturamento</small></span>
-          <strong>R$ {{ faixa.faturamento|floatformat:2 }}</strong>
-        </div>
-        {% endfor %}
-      </div>
-      <div class="abc-stack" aria-label="Distribuição do faturamento pelas classes A, B e C">
-        {% for faixa in indicadores.curva_abc.faixas %}
-        {% if faixa.participacao %}<span class="abc-class-{{ faixa.classe|lower }}" style="width: {{ faixa.participacao|stringformat:'f' }}%" title="Classe {{ faixa.classe }}: {{ faixa.participacao|floatformat:1 }}%"></span>{% endif %}
-        {% endfor %}
-      </div>
-      <div class="abc-list" role="list" aria-label="Pizzas classificadas pela Curva ABC">
-        <div class="abc-list-head"><span>Pizza</span><span>Participação no faturamento</span><span>Acumulado</span><span>Classe</span></div>
-        {% for item in indicadores.curva_abc.itens %}
-        <div class="abc-row" role="listitem">
-          <span class="abc-product"><strong>{{ forloop.counter }}. {{ item.pizza.nome }}</strong><small>R$ {{ item.faturamento|floatformat:2 }}</small></span>
-          <span class="abc-share"><span><i class="abc-class-{{ item.classe|lower }}" style="width: {{ item.participacao|stringformat:'f' }}%"></i></span><strong>{{ item.participacao|floatformat:1 }}%</strong></span>
-          <span class="abc-cumulative">{{ item.acumulado|floatformat:1 }}%</span>
-          <span><b class="abc-badge abc-class-{{ item.classe|lower }}">{{ item.classe }}</b></span>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
+    {% include "includes/ui.html#kpi" with rotulo="Pedidos estimados" icone="ph-receipt" valor=indicadores.pedidos|floatformat:"-2" nota_antes="Ticket médio " nota=indicadores.ticket_medio|reais %}
     {% else %}
-    <div class="bi-empty"><strong>A Curva ABC precisa de faturamento no período.</strong><span>Assim que houver vendas, as pizzas serão classificadas automaticamente.</span></div>
+    {% include "includes/ui.html#kpi" with rotulo="Pedidos" icone="ph-receipt" valor=indicadores.pedidos|floatformat:"-2" nota_antes="Ticket médio " nota=indicadores.ticket_medio|reais %}
     {% endif %}
-  </article>
+    {% include "includes/ui.html#kpi" with rotulo="Custo dos ingredientes" icone="ph-basket" valor=indicadores.custo|reais nota="Pelo custo da época de cada venda" %}
+    {% include "includes/ui.html#kpi" with rotulo="Faturamento" icone="ph-coins" destaque=True valor=indicadores.faturamento|reais nota=indicadores.total_pizzas_vendidas|floatformat:"-2" nota_depois=" pizzas vendidas" %}
+    {% include "includes/ui.html#kpi" with rotulo="Lucro estimado" icone="ph-piggy-bank" valor=indicadores.lucro|reais numero=indicadores.lucro nota_antes="Margem bruta de " nota=indicadores.margem|floatformat:2 nota_depois="%" %}
+  </div>
+
+  <div class="painel__grade">
+    <article class="cartao">
+      <header class="cartao__topo">
+        <div>
+          <h2 class="secao__titulo">Curva ABC por faturamento</h2>
+          <p class="nota">A: até 80% · B: até 95% · C: restante</p>
+        </div>
+      </header>
+      {% if indicadores.curva_abc.itens %}
+      {% with faixa_a=indicadores.curva_abc.faixas.0 %}
+      <p class="abc__destaque">{{ faixa_a.quantidade }} pizza{{ faixa_a.quantidade|pluralize }} {{ faixa_a.quantidade|pluralize:"traz,trazem" }} <span class="abc__realce">{{ faixa_a.participacao|floatformat:0 }}% do dinheiro</span>.</p>
+      {% endwith %}
+      <div class="abc__pilha" aria-hidden="true">
+        {% for faixa in indicadores.curva_abc.faixas %}{% if faixa.participacao %}<span class="abc--{{ faixa.classe|lower }}" style="width: {{ faixa.participacao|stringformat:'f' }}%"></span>{% endif %}{% endfor %}
+      </div>
+      <ul class="abc__legenda">
+        {% for faixa in indicadores.curva_abc.faixas %}
+        <li><i class="abc__ponto abc--{{ faixa.classe|lower }}" aria-hidden="true"></i><b>{{ faixa.classe }}</b> · {{ faixa.participacao|floatformat:1 }}% · {{ faixa.quantidade }} pizza{{ faixa.quantidade|pluralize }} · {{ faixa.faturamento|reais }}</li>
+        {% endfor %}
+      </ul>
+      <ol class="abc__lista" aria-label="Pizzas classificadas pela Curva ABC">
+        {% for item in indicadores.curva_abc.itens %}
+        <li class="abc__linha">
+          <span class="classe abc__classe--{{ item.classe|lower }}" aria-label="Classe {{ item.classe }}">{{ item.classe }}</span>
+          <span class="abc__nome">{{ item.pizza.nome }}<small>{{ item.acumulado|floatformat:1 }}% acumulado</small></span>
+          <span class="barra abc__barra" aria-hidden="true"><span class="abc--{{ item.classe|lower }}" style="width: {{ item.participacao|stringformat:'f' }}%"></span></span>
+          <span class="num abc__valor">{{ item.faturamento|reais }}</span>
+          <span class="num abc__pct">{{ item.participacao|floatformat:1 }}%</span>
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <div class="vazio"><p class="vazio__texto">A Curva ABC precisa de faturamento no período.</p></div>
+      {% endif %}
+    </article>
+
+    <article class="cartao">
+      <header class="cartao__topo">
+        <div>
+          <h2 class="secao__titulo">Faturamento x custo</h2>
+          <p class="nota">Evolução no período</p>
+        </div>
+        <ul class="grafico__legenda">
+          <li><i class="grafico__ponto grafico--faturamento" aria-hidden="true"></i>Faturamento</li>
+          <li><i class="grafico__ponto grafico--custo" aria-hidden="true"></i>Custo</li>
+        </ul>
+      </header>
+      {% if indicadores.faturamento or indicadores.custo %}
+      <div class="grafico" role="img" aria-label="Comparação entre faturamento e custo ao longo do período">
+        {% for ponto in indicadores.serie_temporal %}
+        <div class="grafico__coluna" title="{{ ponto.rotulo }} · Faturamento: {{ ponto.faturamento|reais }} · Custo: {{ ponto.custo|reais }}">
+          <span class="grafico__valor num">{% if ponto.faturamento %}{{ ponto.faturamento|floatformat:0 }}{% endif %}</span>
+          <div class="grafico__barras">
+            <span class="grafico--faturamento" style="height: {{ ponto.faturamento_altura }}%"></span>
+            <span class="grafico--custo" style="height: {{ ponto.custo_altura }}%"></span>
+          </div>
+          <span class="grafico__rotulo">{{ ponto.rotulo }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="vazio"><p class="vazio__texto">Ainda não há dados financeiros neste período.</p></div>
+      {% endif %}
+    </article>
+  </div>
 
   {% if indicadores.mais_vendidos %}
-  <details class="card dashboard-details">
-    <summary>Ver detalhamento das pizzas</summary>
-    <div class="table-responsive border-0 shadow-none rounded-0">
-      <table class="table align-middle">
-        <thead><tr><th>Pizza</th><th>Quantidade</th><th>Participação</th><th>Faturamento</th><th>Lucro estimado</th><th>Margem</th></tr></thead>
-        <tbody>
-          {% for item in indicadores.mais_vendidos %}
-          <tr><td><strong>{{ item.pizza.nome }}</strong></td><td>{{ item.quantidade|floatformat:"-2" }}</td><td>{{ item.participacao|floatformat:1 }}%</td><td>R$ {{ item.faturamento|floatformat:2 }}</td><td class="{% if item.lucro < 0 %}text-danger{% endif %}">R$ {{ item.lucro|floatformat:2 }}</td><td class="{% if item.margem < 0 %}text-danger{% endif %}">{{ item.margem|floatformat:2 }}%</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </details>
+  <article class="cartao cartao--tabela">
+    <header class="cartao__topo painel__tabela-topo">
+      <h2 class="secao__titulo">Pizzas mais vendidas e margens</h2>
+    </header>
+    <table class="tabela">
+      <thead><tr><th scope="col">Pizza</th><th scope="col" class="direita">Quantidade</th><th scope="col" class="direita">Participação</th><th scope="col" class="direita">Faturamento</th><th scope="col" class="direita">Lucro estimado</th><th scope="col">Margem</th></tr></thead>
+      <tbody>
+        {% for item in indicadores.mais_vendidos %}
+        <tr>
+          <td><span class="painel__pizza"><span class="posicao{% if forloop.first %} posicao--ouro{% endif %}">{{ forloop.counter }}</span><strong>{{ item.pizza.nome }}</strong></span></td>
+          <td class="direita num">{{ item.quantidade|floatformat:"-2g" }}</td>
+          <td class="direita num">{{ item.participacao|floatformat:1 }}%</td>
+          <td class="direita num">{{ item.faturamento|reais }}</td>
+          <td class="direita num{% if item.lucro < 0 %} texto-negativo{% endif %}">{{ item.lucro|reais }}</td>
+          <td>{% include "includes/ui.html#selo_margem" with margem=item.margem %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </article>
+  {% endif %}
   {% endif %}
   {% endif %}
 </section>
 
-<section id="painel-estoque" role="tabpanel" aria-labelledby="aba-estoque" data-dashboard-panel="estoque">
-  <div class="bi-metrics stock-metrics">
-    <article class="card metric"><div class="card-body"><div>Ingredientes ativos</div><strong>{{ total_ingredientes }}</strong><span class="metric-foot">Itens monitorados</span></div></article>
-    <article class="card metric"><div class="card-body"><div>Pizzas ativas</div><strong>{{ total_pizzas }}</strong><span class="metric-foot">Produtos no cardápio</span></div></article>
-    <article class="card metric metric-warning"><div class="card-body"><div>Estoque baixo</div><strong>{{ total_baixos_nao_negativos }}</strong><span class="metric-foot">No mínimo ou abaixo dele</span></div></article>
-    <article class="card metric metric-danger"><div class="card-body"><div>Estoque negativo</div><strong>{{ total_negativos }}</strong><span class="metric-foot">Exigem ação imediata</span></div></article>
+<section id="painel-estoque" class="painel__aba" role="tabpanel" aria-labelledby="aba-estoque" data-dashboard-panel="estoque">
+  {% if total_negativos %}
+  {% include "includes/ui.html#faixa" with tipo="alerta" icone="ph-warning-circle" titulo="Há ingrediente com saldo negativo." texto="Falta lançar uma entrada? Confira as movimentações e registre a compra ou a contagem." %}
+  {% endif %}
+
+  <div class="kpis">
+    {% include "includes/ui.html#kpi" with rotulo="Ingredientes ativos" icone="ph-package" valor=total_ingredientes nota="Itens monitorados" %}
+    {% include "includes/ui.html#kpi" with rotulo="Pizzas ativas" icone="ph-pizza" valor=total_pizzas nota="No cardápio" %}
+    {% include "includes/ui.html#kpi" with rotulo="Estoque baixo" icone="ph-warning" valor=total_baixos_nao_negativos nota="No mínimo ou abaixo dele" %}
+    {% include "includes/ui.html#kpi" with rotulo="Saldo negativo" icone="ph-warning-circle" valor=total_negativos negativo=total_negativos nota="Exigem ação imediata" %}
   </div>
 
-  <div class="row g-4">
-    <div class="col-xl-5">
-      <article class="card bi-panel h-100">
-        <header class="bi-panel-header"><div><p class="page-eyebrow">Visão atual</p><h2 class="h5 mb-0">Saúde do estoque</h2></div></header>
-        {% if total_ingredientes %}
-        <div class="stock-distribution" role="img" aria-label="{{ total_saudaveis }} ingredientes saudáveis, {{ total_baixos_nao_negativos }} com estoque baixo e {{ total_negativos }} com estoque negativo">
-          <div class="stock-bar">
-            <span class="stock-healthy" style="width: {{ percentual_saudaveis|stringformat:'f' }}%"></span>
-            <span class="stock-low" style="width: {{ percentual_baixos|stringformat:'f' }}%"></span>
-            <span class="stock-negative" style="width: {{ percentual_negativos|stringformat:'f' }}%"></span>
-          </div>
-          <div class="stock-legend">
-            <div><i class="stock-healthy"></i><span><strong>{{ total_saudaveis }}</strong> Saudáveis</span></div>
-            <div><i class="stock-low"></i><span><strong>{{ total_baixos_nao_negativos }}</strong> Estoque baixo</span></div>
-            <div><i class="stock-negative"></i><span><strong>{{ total_negativos }}</strong> Negativos</span></div>
-          </div>
+  <div class="duas-colunas">
+    <article class="cartao">
+      <header class="cartao__topo">
+        <div>
+          <h2 class="secao__titulo">Precisa de atenção</h2>
+          <p class="nota">Ingredientes no estoque mínimo ou abaixo dele</p>
         </div>
-        {% else %}
-        <div class="bi-empty"><strong>Nenhum ingrediente cadastrado.</strong><span>A saúde do estoque aparecerá aqui.</span></div>
-        {% endif %}
-      </article>
-    </div>
-    <div class="col-xl-7">
-      <article class="card bi-panel h-100">
-        <header class="bi-panel-header"><div><p class="page-eyebrow">Prioridades</p><h2 class="h5 mb-0">Ingredientes que exigem atenção</h2></div><a href="{% url 'ingredientes:sugestoes' %}" class="btn btn-sm btn-outline-secondary">Ver sugestões</a></header>
-        {% if atencao %}
-        <div class="attention-list">
-          {% for item in atencao %}
-          <a href="{% url 'ingredientes:editar' item.pk %}" class="attention-item">
-            <span><strong>{{ item.nome }}</strong><small>Mínimo: {{ item.estoque_minimo|floatformat:"-2" }} {{ item.unidade }}</small></span>
-            <span class="attention-value"><strong>{{ item.quantidade_estoque|floatformat:"-2" }} {{ item.unidade }}</strong>{% if item.estoque_negativo %}<small class="text-danger">Negativo</small>{% else %}<small>Estoque baixo</small>{% endif %}</span>
+        <a class="botao botao--pequeno" href="{% url 'ingredientes:sugestoes' %}">Ver o que comprar<i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+      </header>
+      {% if atencao %}
+      <ul class="atencao">
+        {% for item in atencao %}
+        <li>
+          <a class="atencao__item" href="{% url 'ingredientes:editar' item.pk %}">
+            <span class="atencao__nome"><strong>{{ item.nome }}</strong><small>Mínimo: {{ item.estoque_minimo|floatformat:"-2g" }} {{ item.unidade }}</small></span>
+            <span class="num atencao__saldo{% if item.estoque_negativo %} texto-negativo{% endif %}">{{ item.quantidade_estoque|floatformat:"-2g" }} {{ item.unidade }}</span>
+            {% include "includes/ui.html#selo_estoque" with item=item %}
           </a>
-          {% endfor %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="vazio"><span class="selo selo--ok">Estoque em dia</span><p class="vazio__texto">Nenhum ingrediente precisa de atenção agora.</p></div>
+      {% endif %}
+    </article>
+
+    <article class="cartao">
+      <header class="cartao__topo"><h2 class="secao__titulo">Saúde do estoque</h2></header>
+      {% if total_ingredientes %}
+      <div class="saude" role="img" aria-label="{{ total_saudaveis }} ingredientes em dia, {{ total_baixos_nao_negativos }} com estoque baixo e {{ total_negativos }} com saldo negativo">
+        <div class="saude__barra">
+          <span class="saude--ok" style="width: {{ percentual_saudaveis|stringformat:'f' }}%"></span>
+          <span class="saude--baixo" style="width: {{ percentual_baixos|stringformat:'f' }}%"></span>
+          <span class="saude--negativo" style="width: {{ percentual_negativos|stringformat:'f' }}%"></span>
         </div>
-        {% else %}
-        <div class="bi-empty"><strong>Estoque em ordem.</strong><span>Nenhum ingrediente exige atenção agora.</span></div>
-        {% endif %}
-      </article>
-    </div>
+        <ul class="saude__legenda">
+          <li><i class="saude__ponto saude--ok"></i><span><b class="num">{{ total_saudaveis }}</b> em dia</span></li>
+          <li><i class="saude__ponto saude--baixo"></i><span><b class="num">{{ total_baixos_nao_negativos }}</b> com estoque baixo</span></li>
+          <li><i class="saude__ponto saude--negativo"></i><span><b class="num">{{ total_negativos }}</b> com saldo negativo</span></li>
+        </ul>
+      </div>
+      {% else %}
+      <div class="vazio">
+        <p class="vazio__texto">Nenhum ingrediente cadastrado.</p>
+        <a class="botao botao--pequeno" href="{% url 'ingredientes:novo' %}">Cadastrar ingrediente</a>
+      </div>
+      {% endif %}
+    </article>
   </div>
 </section>
 {% endblock %}

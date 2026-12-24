@@ -18,12 +18,14 @@
 </div>
 {% endpartialdef %}
 
-{# Número-chave. destaque=True → borda dourada (dinheiro); negativo=True → valor vermelho. #}
+{# Número-chave. destaque=True → borda dourada (dinheiro).                                   #}
+{# numero = valor sem formatação: se for menor que zero, o valor fica vermelho.             #}
+{# A nota pode juntar texto e valor: nota_antes + nota + nota_depois.                       #}
 {% partialdef kpi %}
 <div class="cartao{% if destaque %} cartao--ouro{% endif %}">
   <div class="kpi__rotulo">{% if icone %}<i class="ph-fill {{ icone }} kpi__icone" aria-hidden="true"></i>{% endif %}{{ rotulo }}</div>
-  <span class="kpi__valor{% if negativo %} kpi__valor--negativo{% endif %}">{{ valor }}</span>
-  {% if nota %}<span class="kpi__nota">{{ nota }}</span>{% endif %}
+  <span class="kpi__valor{% if negativo or numero < 0 %} kpi__valor--negativo{% endif %}">{{ valor }}</span>
+  {% if nota or nota_antes %}<span class="kpi__nota">{{ nota_antes }}{{ nota }}{{ nota_depois }}</span>{% endif %}
 </div>
 {% endpartialdef %}
 
